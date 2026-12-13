@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use PermanentalNetworks.jl in your work, please cite it as below."
+type: software
+title: "PermanentalNetworks.jl: cycle-cover partition functions of weighted directed networks in Julia"
+abstract: >-
+  A Julia package that computes and interprets the cycle-cover partition function
+  Zλ(A) = per(I + λA) of weighted directed networks, its edge marginals and the
+  observables derived from them, with exchange networks as the main application.
+  Numerical kernels come from MatrixPermanents.jl.
+authors:
+  - family-names: Randsley
+    given-names: Nigel
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0000-0001-5291-8938"
+    email: nigel.randsley@protonmail.com
+repository-code: "https://github.com/randsley/PermanentalNetworks.jl"
+license: MIT
+keywords:
+  - permanent
+  - networks
+  - cycle covers
+  - partition function
+  - kidney exchange
+  - Julia
