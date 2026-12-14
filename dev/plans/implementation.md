@@ -7,7 +7,7 @@ repository root and say, for example:
 > Read `dev/plans/implementation.md` and implement Phase 1. Stop when its acceptance
 > checks pass and summarise what changed.
 
-Work one phase at a time, committing straight to `master` (no feature branches);
+Work one phase at a time, committing straight to `main` (no feature branches);
 commit and push only when asked. The design behind this plan is
 *PermanentalNetworks.jl — Revised design v0.5* (13 December 2026); where this plan
 and the design differ, follow this plan and note the difference in the commit

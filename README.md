@@ -1,7 +1,7 @@
 # PermanentalNetworks.jl
 
 [![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://randsley.github.io/PermanentalNetworks.jl/dev/)
-[![Build Status](https://github.com/randsley/PermanentalNetworks.jl/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/randsley/PermanentalNetworks.jl/actions/workflows/CI.yml?query=branch%3Amaster)
+[![Build Status](https://github.com/randsley/PermanentalNetworks.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/randsley/PermanentalNetworks.jl/actions/workflows/CI.yml?query=branch%3Amain)
 [![Aqua](https://raw.githubusercontent.com/JuliaTesting/Aqua.jl/master/badge.svg)](https://github.com/JuliaTesting/Aqua.jl)
 
 **Status: Pre-release: API will change.**

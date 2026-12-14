@@ -10,7 +10,7 @@ makedocs(;
     repo=Remotes.GitHub("randsley", "PermanentalNetworks.jl"),
     format=Documenter.HTML(;
         canonical="https://randsley.github.io/PermanentalNetworks.jl",
-        edit_link="master",
+        edit_link="main",
     ),
     pages=[
         "Home" => "index.md",
@@ -21,5 +21,5 @@ makedocs(;
 
 deploydocs(;
     repo="github.com/randsley/PermanentalNetworks.jl",
-    devbranch="master",
+    devbranch="main",
 )

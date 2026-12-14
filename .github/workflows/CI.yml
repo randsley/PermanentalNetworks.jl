@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches:
-      - master
+      - main
     tags: ['*']
     paths-ignore:
       - 'benchmark/**'
@@ -44,6 +44,14 @@ jobs:
           version: ${{ matrix.version }}
       - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
+      # Julia 1.10 ignores [sources]: take MatrixPermanents.jl from GitHub explicitly
+      # until the release with the kernels this package needs.
+      - name: MatrixPermanents.jl from main (Julia 1.10)
+        if: matrix.version == 'lts'
+        shell: julia --project=. --color=yes {0}
+        run: |
+          using Pkg
+          Pkg.add(url = "https://github.com/randsley/MatrixPermanents.jl", rev = "main")
       - uses: julia-actions/julia-runtest@v1
         with:
           coverage: false

@@ -13,3 +13,21 @@ Z_λ(A) = \operatorname{per}(M) = \sum_{S ⊆ V} λ^{|S|} \operatorname{per}(A[S
 a sum over configurations of vertex-disjoint directed cycles, with the vertices
 outside the cycles idle. All numerical kernels come from
 [MatrixPermanents.jl](https://github.com/randsley/MatrixPermanents.jl).
+
+## Example
+
+```jldoctest
+julia> using PermanentalNetworks
+
+julia> A = [0 1 0; 1 0 1; 0 1 0];     # a path: Zλ = 1 + 2λ²
+
+julia> m = marginals(A; λ = 1);
+
+julia> exp(m.logZ) ≈ 3, occupancy(m) ≈ 4/3
+(true, true)
+
+julia> vertex_deletion(m) ≈ [log(1.5), log(3), log(1.5)]
+true
+```
+
+See [Theory](theory.md) for the identities behind each function.

@@ -2,12 +2,17 @@ using PermanentalNetworks
 using Test
 using Aqua
 using JET
+using LinearAlgebra
+using Random
+using SparseArrays
+
+include("helpers.jl")
 
 @testset "PermanentalNetworks.jl" begin
 
-@testset "loads" begin
-    @test isdefined(PermanentalNetworks, :MatrixPermanents)
-end
+include("fixtures.jl")
+include("identities.jl")
+include("regimes.jl")
 
 @testset "Graphs extension" begin
     @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksGraphsExt) === nothing
