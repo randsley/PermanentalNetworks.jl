@@ -13,6 +13,7 @@ include("helpers.jl")
 include("fixtures.jl")
 include("identities.jl")
 include("regimes.jl")
+include("phase2.jl")
 
 @testset "Graphs extension" begin
     @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksGraphsExt) === nothing

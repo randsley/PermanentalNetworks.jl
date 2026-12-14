@@ -46,3 +46,27 @@ function cycle_plus_isolated(k)
 end
 
 const PATH3 = [0 1 0; 1 0 1; 0 1 0]
+
+# Σ over the matchings of the graph W of λ^|M| ∏ w_e, by recursion on the lowest
+# unmatched vertex: it stays unmatched, or is matched to a later free neighbour.
+function ref_matching_Z(W::AbstractMatrix, λ)
+    n = size(W, 1)
+    function rec(free::Vector{Int})
+        isempty(free) && return one(λ) * one(eltype(W))
+        u, rest = free[1], free[2:end]
+        z = rec(rest)
+        for v in rest
+            iszero(W[u, v]) || (z += λ * W[u, v] * rec(filter(!=(v), rest)))
+        end
+        return z
+    end
+    return rec(collect(1:n))
+end
+
+function rand_graph(rng, n; p = 0.3, gen = rng -> rand(rng, 1:3))
+    W = zeros(typeof(gen(rng)), n, n)
+    for i in 1:n, j in (i + 1):n
+        rand(rng) < p && (W[i, j] = W[j, i] = gen(rng))
+    end
+    return W
+end

@@ -10,10 +10,14 @@ The result of [`marginals`](@ref). Fields:
   edge ``i → j`` is used, and ``p_{ii}`` the probability that ``i`` is idle (or, with
   self-loops, idle or on its loop). `P` is doubly stochastic.
 * `logZ`: ``\\log Z_λ``, from `partition`.
-* `method`: how `P` was computed: `:exact` (permanental minors) or `:bethe` (the Bethe
-  beliefs, an approximation).
+* `method`: how `P` was computed: `:exact` (permanental minors), `:sis` (self-normalised
+  sequential importance sampling) or `:bethe` (the Bethe beliefs, an approximation).
 * `regime`: `:exact`, or for approximate marginals the [`regime`](@ref) of `M`.
 * `exact::Bool`: whether `P` is exact (up to floating-point rounding).
+* `Pstderr`: for `:sis`, the standard error of each entry of `P`, from the spread
+  between independent runs; `nothing` otherwise (the Bethe error is a bias, not a
+  sampling error).
+* `ess`: for `:sis`, the effective sample size summed over the runs; `NaN` otherwise.
 * `M`: the matrix ``I + λA`` (its diagonal is needed by [`vertex_deletion`](@ref) and
   its entries by [`entropy`](@ref)).
 * `λ`: the value of λ.
@@ -26,6 +30,8 @@ struct MarginalResult{L <: Real, TM <: AbstractMatrix}
     method::Symbol
     regime::Symbol
     exact::Bool
+    Pstderr::Union{Nothing, Matrix{Float64}}
+    ess::Float64
     M::TM
     λ::L
     partition::PartitionResult{L}
@@ -38,8 +44,9 @@ function Base.show(io::IO, m::MarginalResult)
 end
 
 """
-    marginals(A; λ, method = :auto, maxwork = 1e10, selfloops = false,
-              kwargs...) -> MarginalResult
+    marginals(A; λ, method = :auto, maxwork = 1e10, allow_random = true,
+              nsamples = 10^4, nruns = 8, seed = nothing, proposal = :bp,
+              selfloops = false, kwargs...) -> MarginalResult
 
 The edge marginals of the cycle-cover ensemble of `A` at λ: the doubly stochastic
 matrix ``P`` with ``p_{ij} = M_{ij}\\operatorname{per}(M \\text{ without row } i,
@@ -52,14 +59,22 @@ probability that ``i`` is idle.
   integer and rational inputs; for floating point, `M` is first balanced by Sinkhorn
   scaling, which leaves ``P`` unchanged, cannot overflow, and keeps the minors
   accurate when λ is large.
+* `:sis`: self-normalised marginals from sequential importance sampling
+  (`permanent_estimate(M; method = :sis, marginals = true)`), `nruns` independent runs
+  of `nsamples` trajectories, each seeded from `seed`; `P` is their mean and `Pstderr`
+  the standard error between runs. `logZ` pools the runs' unbiased estimates of
+  ``Z_λ``, with the certified bracket of `permanent_bounds`; an estimate outside the
+  bracket sets `partition.status`. `proposal` is passed on (`:bp` or `:sinkhorn`).
+  Self-normalised estimates carry a bias of order ``1/\\text{nsamples}``.
 * `:bethe`: the beliefs of the Bethe approximation (`bethe_permanent`), with
   `exact = false`. Derived scores inherit their error.
 * `:auto`: `:exact` when about ``n`` times the work of one permanent (from
-  `MatrixPermanents.plan`) is within `maxwork`, else `:bethe`.
+  `MatrixPermanents.plan`) is within `maxwork`, else `:sis` if `allow_random`, else
+  `:bethe`.
 
-`logZ` and its provenance come from [`logpartition`](@ref) (exact with `:exact`, else
-`:auto` with the given keywords, `:bethe` with `:bethe`), so it can be exact when `P` is
-approximate.
+For `:exact` and `:bethe`, `logZ` and its provenance come from [`logpartition`](@ref)
+(exact with `:exact`; `:auto` with the given keywords for `:bethe`), so it can be exact
+when `P` is approximate.
 
 # Examples
 
@@ -76,27 +91,63 @@ julia> m.P * 3                        # P = [2 1 0; 1 1 1; 0 1 2] / 3
 ```
 """
 function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork::Real = 1e10,
+                   allow_random::Bool = true, nsamples::Integer = 10^4, nruns::Integer = 8,
+                   seed::Union{Nothing, Integer} = nothing, proposal::Symbol = :bp,
                    selfloops::Bool = false, kwargs...)
     validate_adjacency(A; selfloops)
     _check_lambda(λ)
-    method in (:auto, :exact, :bethe) || throw(ArgumentError(
-        "unknown method :$method for marginals; use :auto, :exact or :bethe " *
-        "(sampled marginals arrive with :sis in v0.2)"))
+    method in (:auto, :exact, :sis, :bethe) || throw(ArgumentError(
+        "unknown method :$method for marginals; use :auto, :exact, :sis or :bethe"))
     M = _build_M(A, λ)
     Md = _dense(M)
     if method === :auto
         n = size(Md, 1)
-        method = MatrixPermanents.plan(Md).cost * n <= maxwork ? :exact : :bethe
+        method = MatrixPermanents.plan(Md).cost * n <= maxwork ? :exact :
+                 allow_random ? :sis : :bethe
     end
     if method === :exact
         P = _exact_marginals(Md)
         part = logpartition(A; λ, method = :exact, selfloops)
-        return MarginalResult(P, part.logZ, :exact, :exact, true, M, λ, part)
+        return MarginalResult(P, part.logZ, :exact, :exact, true, nothing, NaN, M, λ, part)
+    elseif method === :sis
+        nruns >= 2 || throw(ArgumentError("nruns must be at least 2 for a standard error; got $nruns"))
+        P, Pse, part, ess = _sis_marginals(Matrix{Float64}(Md), λ, nsamples, nruns, seed, proposal)
+        return MarginalResult(P, part.logZ, :sis, part.regime, false, Pse, ess, M, λ, part)
     end
     b = bethe_permanent(Matrix{Float64}(Md))
-    part = logpartition(A; λ, method = :auto, maxwork, selfloops, kwargs...)
+    part = logpartition(A; λ, method = :auto, maxwork, allow_random, seed, proposal, selfloops,
+                        kwargs...)
     reg, _ = regime(A; λ, selfloops)
-    return MarginalResult(copy(b.beliefs), part.logZ, :bethe, reg, false, M, λ, part)
+    return MarginalResult(copy(b.beliefs), part.logZ, :bethe, reg, false, nothing, NaN, M, λ, part)
+end
+
+function _sis_marginals(M::Matrix{Float64}, λ, nsamples::Integer, nruns::Integer, seed,
+                        proposal::Symbol)
+    s64 = _resolve_seed(seed)
+    runs = [permanent_estimate(M; method = :sis, marginals = true, nsamples,
+                               seed = _block_seed(s64, r), proposal) for r in 1:nruns]
+    for e in runs
+        e.marginals === nothing && throw(ArgumentError(
+            "sequential importance sampling completed no configuration (status " *
+            ":$(e.status)); increase nsamples or use method = :bethe"))
+    end
+    P = sum(e.marginals for e in runs) ./ nruns
+    Pse = sqrt.(sum((e.marginals .- P) .^ 2 for e in runs) ./ (nruns - 1) ./ nruns)
+    # Each run is unbiased for Z: pool on the linear scale, relative to the largest.
+    l = [e.logvalue for e in runs]
+    lmax = maximum(l)
+    w = exp.(l .- lmax)
+    μ = sum(w) / nruns
+    logZ = lmax + log(μ)
+    logse = sqrt(sum(abs2, w .- μ) / (nruns - 1) / nruns) / μ
+    lo, hi = runs[1].loglower, runs[1].logupper
+    bad = findfirst(e -> e.status !== :ok, runs)
+    status = bad !== nothing ? runs[bad].status :
+             logZ < lo ? :below_certified_lower_bound :
+             logZ > hi ? :above_certified_upper_bound : :ok
+    part = PartitionResult(λ, logZ, :sis, :general, NaN, lo, hi, logse,
+                           sum(e.nsamples for e in runs), s64, status, nothing)
+    return P, Pse, part, sum(e.ess for e in runs)
 end
 
 # P = M .* D ./ per(M), D the permanental minors. Row i of P sums to 1 by the Laplace

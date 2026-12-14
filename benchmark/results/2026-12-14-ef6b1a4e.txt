@@ -1,0 +1,21 @@
+Benchmark run 2026-12-14T01:15:22.905
+CPU: AMD Ryzen 9 5900HX with Radeon Graphics         (16 logical cores)
+Memory: 31.9 GiB
+OS: NT x86_64-w64-mingw32
+Julia threads: 4
+SIS samples per run: 2000; seed: 1
+
+Julia Version 1.13.5
+Commit f7631d1875 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: Windows (x86_64-w64-mingw32)
+  CPU: 16 × AMD Ryzen 9 5900HX with Radeon Graphics        
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, znver3)
+  GC: Built with stock GC
+Threads: 4 default, 1 interactive, 4 GC (on 16 virtual cores)
+
+PermanentalNetworks: eb84f0e68d64b7c16dd6ebab9928d37622c4bd70
+MatrixPermanents: 0.2.0

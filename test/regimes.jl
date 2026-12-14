@@ -69,6 +69,7 @@
         e = marginals(A; λ = 1.0, method = :exact)
         @test maximum(abs.(m.P - e.P)) < 0.2
         @test marginals(A; λ = 1.0, maxwork = 1, allow_random = false).method === :bethe
+        @test m.Pstderr === nothing && isnan(m.ess)
     end
 end
 
@@ -102,7 +103,7 @@ end
     @test_throws ArgumentError logpartition(PATH3; λ = -1)
     @test_throws ArgumentError logpartition(PATH3; λ = NaN)
     @test_throws ArgumentError logpartition(PATH3; λ = 1, method = :gurvits)
-    @test_throws ArgumentError marginals(PATH3; λ = 1, method = :sis)
+    @test_throws ArgumentError marginals(PATH3; λ = 1, method = :gurvits)
     @test_throws ArgumentError partition_polynomial(float.(PATH3))
     @test_throws ArgumentError small_lambda_terms([1 0; 0 0])
 

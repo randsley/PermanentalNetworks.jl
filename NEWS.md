@@ -4,6 +4,24 @@
 
 ### New
 
+* **Scale and undirected networks (Phase 2).**
+  * `marginals(A; λ, method = :sis)`: self-normalised marginals from MatrixPermanents.jl's
+    sequential importance sampling, `nruns` independent seeded runs pooled, with a
+    standard error per entry (`Pstderr`) and the effective sample size (`ess`); `logZ`
+    pools the runs' unbiased estimates and is checked against the certified bracket
+    (`partition.status`). `method = :auto` now uses `:sis` when exact marginals are too
+    costly and `allow_random`, else `:bethe`.
+  * `matching_partition(W; λ)` → `MatchingResult`: the monomer–dimer partition function
+    of an undirected weighted graph and its edge marginals, per connected component,
+    exactly through MatrixPermanents.jl's `loop_hafnian`, or by single-edge Glauber
+    dynamics with annealing (independent seeded chains, standard errors from their
+    spread). `validate_symmetric` checks the input. The docstring and the Theory page
+    state how this differs from `logpartition` on a symmetric matrix.
+  * `logpartition` gains `proposal` (default `:bp`) for `:sis` and `:auto`. The first
+    benchmark run showed MatrixPermanents.jl's default `:sinkhorn` proposals falling
+    below the certified lower bound on sparse 50-vertex networks.
+  * `benchmark/run.jl`: time and accuracy of every method across size, density and λ;
+    raw results with machine details in `benchmark/results/`.
 * **Core partition function and observables (Phase 1).**
   * `validate_adjacency`: square, finite, non-negative, dense or sparse; zero diagonal
     unless `selfloops = true`.
@@ -44,5 +62,12 @@
   bisection is monotone; it returns `(λ, occupancy, regime, mu)`.
 * `regime` uses MatrixPermanents.jl's internal `_best_dominance` (marked `INTERIM`):
   MatrixPermanents.jl has no public function for the dominance factor alone.
+* `matching_partition` puts λ on each matched edge (dimer), as in the plan's formula
+  `Σ λ^|M| ∏ w_e` and in Miao & Yin; `logpartition` puts it on each covered vertex.
+* Miao & Yin's mixing bound is for unweighted graphs at fixed activity; the Glauber
+  dynamics here also accepts edge weights, where it is correct but no bound is proved.
+  Their counting algorithm (Jerrum–Sinclair dynamics with learned monomer weights) is
+  not implemented: `log Z` comes from plain annealing over activity.
+* `MarginalResult` gains `Pstderr` and `ess`.
 * The plan's interim exact-only paths were not needed: MatrixPermanents.jl's kernels
   (its plan's phases 1–5) are available on its `main` branch.

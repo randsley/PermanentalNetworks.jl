@@ -55,7 +55,7 @@ const _PARTITION_METHODS = (:auto, :exact, :walk, :sis, :bethe)
 
 """
     logpartition(A; λ, method = :auto, rtol = nothing, nsamples = nothing,
-                 maxwork = 1e10, allow_random = true, seed = nothing,
+                 maxwork = 1e10, allow_random = true, seed = nothing, proposal = :bp,
                  selfloops = false) -> PartitionResult
 
 ``\\log Z_λ(A)`` for the non-negative adjacency matrix `A` (see
@@ -78,6 +78,10 @@ All computation is done by MatrixPermanents.jl's `permanent_estimate` on
   the largest row and column sums (see [`regime`](@ref)). `rtol` sets the sample count
   for a relative error bound; otherwise `nsamples` (default ``10^6``).
 * `:sis`: sequential importance sampling, unbiased, with a certified bracket.
+  `proposal = :bp` (belief-propagation proposals, the default here) has a far larger
+  effective sample size on sparse and weighted networks than `:sinkhorn`, which can
+  underestimate badly there (MatrixPermanents.jl's own default for `:sis` is
+  `:sinkhorn`).
 * `:bethe`: the Bethe approximation, deterministic, with a certified bracket.
 * `:auto`: per fully indecomposable block of `M`, exact within `maxwork` units of work,
   else the walk if `allow_random` and dominant, else `:sis` (`:bethe` if not
@@ -107,7 +111,7 @@ function logpartition(A::AbstractMatrix; λ::Real, method::Symbol = :auto,
                       rtol::Union{Nothing, Real} = nothing,
                       nsamples::Union{Nothing, Integer} = nothing, maxwork::Real = 1e10,
                       allow_random::Bool = true, seed::Union{Nothing, Integer} = nothing,
-                      selfloops::Bool = false)
+                      proposal::Symbol = :bp, selfloops::Bool = false)
     validate_adjacency(A; selfloops)
     _check_lambda(λ)
     method in _PARTITION_METHODS || throw(ArgumentError(
@@ -119,11 +123,12 @@ function logpartition(A::AbstractMatrix; λ::Real, method::Symbol = :auto,
                                0, nothing, :ok, nothing)
     end
     e = if method === :auto
-        permanent_estimate(M; method = :auto, rtol, nsamples, maxwork, allow_random, seed)
+        permanent_estimate(M; method = :auto, rtol, nsamples, maxwork, allow_random, seed,
+                           proposal)
     elseif method === :walk
         permanent_estimate(M; method = :walk, rtol, nsamples, seed)
     elseif method === :sis
-        permanent_estimate(M; method = :sis, nsamples, seed)
+        permanent_estimate(M; method = :sis, nsamples, seed, proposal)
     else
         permanent_estimate(M; method = :bethe)
     end

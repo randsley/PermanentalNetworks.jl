@@ -38,3 +38,11 @@ edge_deletion
 entropy
 free_energy_density
 ```
+
+## Undirected networks: matchings
+
+```@docs
+matching_partition
+MatchingResult
+validate_symmetric
+```

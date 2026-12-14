@@ -12,7 +12,7 @@ module PermanentalNetworks
 using LinearAlgebra
 using MatrixPermanents
 using MatrixPermanents: permanent_estimate, logpermanent, permanent_minors, bethe_permanent,
-                        permanental_polynomial
+                        permanental_polynomial, loop_hafnian
 using Random
 using SparseArrays
 
@@ -21,12 +21,15 @@ export logpartition, PartitionResult, regime
 export lambda_grid, calibrate_lambda, small_lambda_terms, partition_polynomial
 export marginals, MarginalResult
 export occupancy, vertex_deletion, edge_deletion, entropy, free_energy_density
+export matching_partition, MatchingResult, validate_symmetric
 
 include("core/validation.jl")
+include("core/rng.jl")
 include("partition/logpartition.jl")
 include("observables/marginals.jl")
 include("observables/derived.jl")
 include("partition/lambda.jl")
 include("partition/polynomial.jl")
+include("partition/matching.jl")
 
 end # module PermanentalNetworks

@@ -152,6 +152,65 @@ the factor ``2^{n/2}`` of Anari & Rezaei, smaller for larger girth), and sequent
 importance sampling gives an unbiased estimate with a standard error. The bracket and
 the standard error are reported separately.
 
+## Sampled marginals
+
+`marginals(…; method = :sis)` runs ``R`` independent sequential-importance-sampling
+runs. Run ``r`` gives an unbiased estimate ``\hat Z_r`` of ``Z_λ`` and self-normalised
+marginals ``\hat P_r`` (weighted frequencies of each edge in the sampled
+configurations, biased by ``O(1/N)`` for ``N`` trajectories). The package reports
+``\hat P = \frac1R \sum_r \hat P_r`` with the standard error
+``\operatorname{sd}_r(\hat P_r)/\sqrt R`` per entry, and
+``\log \hat Z = \log \frac1R \sum_r \hat Z_r`` (still unbiased for ``Z_λ``), with
+standard error ``\operatorname{sd}_r(\hat Z_r) / (\sqrt R\, \hat Z)`` by the delta
+method. Each run has its own random stream, seeded from `seed` and the run's index.
+
+## Matchings
+
+For a symmetric weight matrix ``W`` with zero diagonal, the monomer–dimer partition
+function is
+
+```math
+Z^{\text{mat}}_λ(W) = \sum_{\text{matchings } M} λ^{|M|} \prod_{e ∈ M} w_e
+= \operatorname{lhaf}(I + λW),
+```
+
+the loop hafnian: a perfect matching of the complete graph with loops on ``V`` pairs
+each vertex either with a neighbour (weight ``λw_e``) or with itself (weight 1,
+unmatched). It factorises over connected components. Removing the edge ``\{u, v\}``'s
+endpoints keeps exactly the matchings that do not cover ``u`` or ``v``, so the edge
+marginal is ``p_{uv} = λ w_{uv} Z^{\text{mat}}_λ(W - u - v) / Z^{\text{mat}}_λ(W)``.
+
+**Versus cycle covers.** For a symmetric ``A``, ``\operatorname{per}(I + λA)`` counts
+directed cycle covers: an undirected edge appears as the 2-cycle ``i → j → i`` of weight
+``λ^2 w_{ij}^2``, and each cycle of length ``k ≥ 3`` of the graph appears twice (both
+orientations) with weight ``λ^k \prod w``. For a forest only 2-cycles exist, so
+``\operatorname{per}(I + λW) = Z^{\text{mat}}_{λ^2}(W^{∘2})``.
+
+**Glauber dynamics.** Choose an edge ``e = \{u, v\}`` uniformly; remove it if present;
+then, if ``u`` and ``v`` are both unmatched, insert it with probability
+``x_e/(1 + x_e)``, ``x_e = λ w_e``. This is a heat-bath update of the indicator of ``e``
+given the rest, so the chain is reversible with respect to
+``π(M) ∝ \prod_{e ∈ M} x_e``. Miao & Yin (2026, arXiv:2609.21936) prove that for an
+unweighted graph at fixed activity it mixes in ``O_λ(m(\log^2 n + \log(1/ε)))`` steps;
+no such bound is proved here for weighted graphs.
+
+**Annealing.** Write ``Z(t)`` for the partition function at activities ``t λ w_e``,
+``0 = t_0 < t_1 < ⋯ < t_K = 1``. Since ``Z(t)`` is a polynomial in ``t`` with
+``Z(0) = 1``,
+
+```math
+\frac{Z(t_{k-1})}{Z(t_k)} = E_{t_k}\!\left[(t_{k-1}/t_k)^{|M|}\right],
+\qquad
+\log Z(1) = -\sum_{k=1}^{K} \log E_{t_k}\!\left[(t_{k-1}/t_k)^{|M|}\right],
+```
+
+where the first stage is ``E_{t_1}[0^{|M|}] = P_{t_1}(M = ∅)``. The code takes
+``t_1 λ \sum_e w_e ≤ 1`` (so ``P_{t_1}(∅) ≥ e^{-1}``, as ``Z(t_1) ≤ e^{t_1 λ \sum w}``)
+and then ratios ``t_{k-1}/t_k = 1 - 1/⌊n/2⌋`` (at most 1/2), so each expectation is at
+least about ``e^{-1}`` because ``|M| ≤ n/2``. Each stage's expectation is estimated by
+independent chains (carried over from the previous stage), its standard error from the
+spread between chains, and the stages' relative errors are added in quadrature.
+
 ## References
 
 * R. Merris, K. R. Rebman, W. Watkins (1981). Permanental polynomials of graphs.
@@ -160,5 +219,8 @@ the standard error are reported separately.
   matrices. arXiv:2611.33485.
 * P. O. Vontobel (2013). The Bethe permanent of a nonnegative matrix. *IEEE Trans.
   Inf. Theory* 59(3), 1866–1901.
+* T. Miao, Y. Yin (2026). Sampling matchings in near-linear time. arXiv:2609.21936.
+* O. J. Heilmann, E. H. Lieb (1972). Theory of monomer-dimer systems. *Commun. Math.
+  Phys.* 25, 190–232.
 * N. Anari, A. Rezaei (2025). A tight analysis of Bethe approximation for permanent.
   *SIAM J. Comput.* 54(4), FOCS19-81–101.
