@@ -4,6 +4,25 @@
 
 ### New
 
+* **Multilayer, temporal and null models (Phase 3).**
+  * `LayeredNetwork(layers, cross; identity_links, identity_policy, identity_weight)`,
+    `supra_adjacency`, `supra_index`. Identity links (`:same_actor`) need an explicit
+    `identity_policy`: `:forbid` (recorded, never used) or `:allow` with a weight.
+  * `coupling(L; λ)` → `CouplingResult`: `Φλ = log Zλ(whole) − Σ log Zλ(layer)` with
+    the cross-layer edge marginals. `Φλ = 0` is detected from the strongly connected
+    components (`method = :structural`, nothing computed). Brackets combine by
+    interval arithmetic (and never go below 0); standard errors by root sum of squares,
+    each part sampled from its own derived seed.
+  * `ContactEvents(src, dst, t; duration, layer, weight, n, provenance)` with a
+    half-open timestamp convention; `snapshot(events, window; semantics)`, where
+    `semantics = :standing` is required and `:sequential` is refused with an
+    explanation; `window_sensitivity(events, windows; λ, semantics)`.
+  * `reciprocal_null(A; nsamples, seed)` → `ReciprocalNull`: the interacting directed
+    configuration model of Boguñá & Serrano (arXiv:2412.15923), keeping expected
+    degrees and the number of reciprocated pairs; `null_normalised(f, A)` compares a
+    statistic with it.
+  * Graphs.jl extension: `logpartition`, `marginals` and `coupling` for
+    `AbstractGraph`s with an explicit `weight(u, v)`.
 * **Scale and undirected networks (Phase 2).**
   * `marginals(A; λ, method = :sis)`: self-normalised marginals from MatrixPermanents.jl's
     sequential importance sampling, `nruns` independent seeded runs pooled, with a
@@ -69,5 +88,15 @@
   Their counting algorithm (Jerrum–Sinclair dynamics with learned monomer weights) is
   not implemented: `log Z` comes from plain annealing over activity.
 * `MarginalResult` gains `Pstderr` and `ess`.
+* `reciprocal_null` fits by damped Newton steps on the convex dual, not by the plan's
+  fixed-point iteration: the plain fixed point needed over 10⁵ iterations near
+  saturated degrees, Newton reaches machine precision in about ten steps.
+* `reciprocal_null` accepts only 0/1 matrices (no silent binarisation of weights);
+  `null_normalised` offers only this null, as the plan requires.
+* `coupling` takes `marginals` and `marginal_method`; `window_sensitivity` takes
+  explicit windows `(t0, t1)` (for window lengths, pass windows from a common start)
+  and needs `semantics`, as `snapshot` does.
+* The Graphs.jl methods refuse undirected graphs unless `both_directions = true`, and
+  need `weight`; no weights are read from weighted graph types.
 * The plan's interim exact-only paths were not needed: MatrixPermanents.jl's kernels
   (its plan's phases 1–5) are available on its `main` branch.

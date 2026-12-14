@@ -211,6 +211,80 @@ least about ``e^{-1}`` because ``|M| ≤ n/2``. Each stage's expectation is esti
 independent chains (carried over from the previous stage), its standard error from the
 spread between chains, and the stages' relative errors are added in quadrature.
 
+## Multilayer coupling
+
+Let ``𝒜`` be the supra-adjacency of layers ``A_1, …, A_k`` with cross-layer edges (and,
+with `identity_policy = :allow`, identity links as edges both ways). The
+configurations of ``𝒜`` that use no cross-layer edge cover each layer separately, so
+they are exactly the tuples of one configuration per layer, of total weight
+``\prod_l Z_λ(A_l)``. Hence
+
+```math
+e^{-Φ_λ} = \frac{\prod_l Z_λ(A_l)}{Z_λ(𝒜)} = \Pr{}_λ(\text{no cross-layer edge is used}),
+\qquad Φ_λ = \log Z_λ(𝒜) - \sum_l \log Z_λ(A_l) ≥ 0 .
+```
+
+``Φ_λ = 0`` exactly when no configuration uses a cross-layer edge, i.e. when no
+cross-layer edge of positive weight lies on a directed cycle, i.e. when every
+cross-layer edge joins two different strongly connected components of ``𝒜``. In
+particular all cross-layer edges going one way (from lower to higher layers, say)
+gives ``Φ_λ = 0``. `coupling` checks this from the strongly connected components
+before computing anything.
+
+**Derivative.** ``Z_λ(𝒜)`` is affine in each off-diagonal entry, with
+``𝒜_e \, ∂Z_λ(𝒜)/∂𝒜_e`` the weight of the configurations using ``e``; the layers' partition
+functions do not involve a cross-layer edge ``e``. So
+``∂Φ_λ / ∂ \log 𝒜_e = 𝒜_e ∂ \log Z_λ(𝒜) / ∂𝒜_e = p_e``, its marginal in ``𝒜``.
+
+**Uncertainty.** If each part carries a certified bracket
+``[\ell_0, u_0]`` (whole) and ``[\ell_l, u_l]`` (layers), then
+``Φ_λ ∈ [\max(0, \ell_0 - \sum_l u_l),\ \max(0, u_0 - \sum_l \ell_l)]``. Each part is
+sampled from its own seeded stream, so their estimates are independent and the
+standard error of ``\hat Φ`` is the root sum of squares of theirs.
+
+## Temporal snapshots
+
+A snapshot aggregates the events in a window into one adjacency matrix. A cycle cover
+of the snapshot treats its edges as coexisting. That is right for **standing**
+relations (an obligation, a compatibility, an ongoing tie that persists through the
+window), and wrong for **sequential** ones: the edges ``a → b`` at time 2 and
+``b → a`` at time 1 form a 2-cycle in the aggregate, but no chain of transmission
+returns to ``a``. Such processes need time-respecting paths (each edge after the
+previous one), for instance arborescences of the temporal event graph, which this
+package does not provide; `semantics = :sequential` is therefore refused rather than
+approximated.
+
+As the window grows over nested windows, edges are only added (with `aggregate = :sum`,
+`:max` or `:count`, weights only grow), and ``Z_λ`` is a polynomial with non-negative
+coefficients in the entries of ``A``, so ``\log Z_λ`` is non-decreasing in the window.
+
+## Reciprocity-preserving null
+
+Boguñá & Serrano (2024) treat the two directed links of each pair ``\{i, j\}`` as
+fermionic states with energies ``ε_{ij}, ε_{ji}`` and an interaction ``Δε`` when both are
+occupied. With ``ε_{ij} = ε_{\text{out},i} + ε_{\text{in},j}`` and a constant ``Δε`` (their
+interacting directed configuration model), pairs are independent and, writing
+``x_i, y_i`` for the fugacities and ``K = e^{-βΔε}``, ``a = x_i y_j``, ``b = x_j y_i``,
+the pair's four states (empty, ``i → j``, ``j → i``, both) have probabilities
+proportional to ``1, a, b, Kab``. This is the maximum-entropy distribution over
+directed simple graphs with given expected out-degrees, in-degrees and number of
+reciprocated pairs, the sufficient statistics of ``(\log x, \log y, \log K)``.
+
+**Fit.** With ``θ = (\log x, \log y, \log K)`` and targets ``c`` (the observed counts),
+the fit minimises the convex function ``F(θ) = \sum_{i<j} \log D_{ij}(θ) - θ · c``,
+``D_{ij} = 1 + a + b + Kab``: its gradient is the expected counts minus ``c``, its
+Hessian their covariance. `reciprocal_null` takes damped Newton steps with a
+backtracking line search. ``(\log x, \log y) → (\log x + s, \log y - s)`` leaves every
+probability unchanged, so the Hessian is singular in that direction; a tiny ridge makes
+the step unique without affecting the fit. A target of 0 fixes its parameter at 0
+(``\log = -∞``). When every edge is reciprocated, the optimum is at ``K = ∞``: one-way
+links have probability 0 and the model is the undirected configuration model
+``p(i ↔ j) = z_i z_j / (1 + z_i z_j)`` fitted to the degrees. A degree of ``n - 1``
+would need an infinite fugacity and is refused.
+
+**Why reciprocity.** ``\log Z_λ = c_2 λ^2 + O(λ^3)`` with ``c_2`` the reciprocated
+weight, so a null that does not keep reciprocity would mostly test reciprocity.
+
 ## References
 
 * R. Merris, K. R. Rebman, W. Watkins (1981). Permanental polynomials of graphs.
@@ -224,3 +298,5 @@ spread between chains, and the stages' relative errors are added in quadrature.
   Phys.* 25, 190–232.
 * N. Anari, A. Rezaei (2025). A tight analysis of Bethe approximation for permanent.
   *SIAM J. Comput.* 54(4), FOCS19-81–101.
+* M. Boguñá, M. Á. Serrano (2024). Statistical mechanics of directed networks.
+  arXiv:2412.15923.

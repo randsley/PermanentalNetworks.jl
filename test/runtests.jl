@@ -14,11 +14,15 @@ include("fixtures.jl")
 include("identities.jl")
 include("regimes.jl")
 include("phase2.jl")
+include("multilayer.jl")
+include("temporal.jl")
+include("nulls.jl")
 
 @testset "Graphs extension" begin
     @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksGraphsExt) === nothing
     @eval using Graphs
     @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksGraphsExt) isa Module
+    include("graphs_ext.jl")
 end
 
 @testset "Code quality (Aqua.jl)" begin
