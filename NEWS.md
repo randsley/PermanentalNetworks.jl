@@ -84,7 +84,9 @@
 
 * ExchangeClearing.jl is a weak dependency from Phase 4. Pkg does not allow `[sources]`
   for weak dependencies, so the test and documentation environments take it from
-  GitHub (`[sources]` there), and CI adds it explicitly on Julia 1.10.
+  GitHub (`[sources]` there). On Julia 1.10, Pkg cannot add a URL-tracked test
+  dependency that shares dependencies with the package, so CI on 1.10 skips the
+  extension's tests (recorded as skipped); they run on every later version.
 * `ExchangePool` takes a `nondirected` keyword only to refuse non-directed donors.
 * `clearing_comparison` reports the uncapped `pᵢᵢ`, and the capped one with
   `capped = true`, next to the optimal clearing's `matched`; without ExchangeClearing.jl

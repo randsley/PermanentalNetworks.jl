@@ -28,9 +28,16 @@ end
 
 @testset "ExchangeClearing extension" begin
     @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksExchangeClearingExt) === nothing
-    @eval using ExchangeClearing
-    @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksExchangeClearingExt) isa Module
-    include("exchangeclearing_ext.jl")
+    if Base.find_package("ExchangeClearing") === nothing
+        # Julia 1.10 CI: ExchangeClearing.jl is unregistered and cannot join the test
+        # environment there (see CI.yml); the extension is tested on later versions.
+        @info "ExchangeClearing.jl is not installed: skipping its extension's tests"
+        @test_skip "ExchangeClearing extension"
+    else
+        @eval using ExchangeClearing
+        @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksExchangeClearingExt) isa Module
+        include("exchangeclearing_ext.jl")
+    end
 end
 
 @testset "Code quality (Aqua.jl)" begin
