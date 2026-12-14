@@ -52,7 +52,11 @@ jobs:
         run: |
           using Pkg
           Pkg.add(url = "https://github.com/randsley/MatrixPermanents.jl", rev = "main")
-          # The test environment's unregistered dependency (a weak dependency here).
+          # The test environment's unregistered dependency (a weak dependency here). Pkg
+          # 1.10 resolves listed dependencies from the registry before adding, so drop
+          # its entries from test/Project.toml first and add it by URL.
+          lines = readlines("test/Project.toml")
+          write("test/Project.toml", join(filter(l -> !startswith(l, "ExchangeClearing ="), lines), "\n") * "\n")
           Pkg.activate("test")
           Pkg.add(url = "https://github.com/randsley/MatrixPermanents.jl", rev = "main")
           Pkg.add(url = "https://github.com/randsley/ExchangeClearing.jl", rev = "main")
