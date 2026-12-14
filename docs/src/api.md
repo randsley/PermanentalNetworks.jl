@@ -73,6 +73,21 @@ ReciprocalNull
 null_normalised
 ```
 
+## Exchange pools
+
+```@docs
+ExchangePool
+exchange_ensemble
+unmatched_probability
+capped_ensemble
+CappedResult
+relaxation_gap
+clearing_comparison
+```
+
+With ExchangeClearing.jl loaded, `ExchangeClearing.optimal_clearing(pool; maxcycle)` and
+`ExchangeClearing.maximum_clearings(pool; maxcycle)` also accept an `ExchangePool`.
+
 ## Graphs.jl
 
 With Graphs.jl loaded, `logpartition(g; weight, λ, …)`, `marginals(g; weight, λ, …)` and

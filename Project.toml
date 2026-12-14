@@ -10,15 +10,18 @@ Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 
 [weakdeps]
+ExchangeClearing = "98167824-c036-4a36-8f7d-650ae2956a16"
 Graphs = "86223c79-3864-5bf0-83f7-82e725a168b6"
 
 [extensions]
+PermanentalNetworksExchangeClearingExt = "ExchangeClearing"
 PermanentalNetworksGraphsExt = "Graphs"
 
 [sources]
 MatrixPermanents = {url = "https://github.com/randsley/MatrixPermanents.jl", rev = "main"}
 
 [compat]
+ExchangeClearing = "0.1"
 Graphs = "1"
 LinearAlgebra = "1"
 MatrixPermanents = "0.2"

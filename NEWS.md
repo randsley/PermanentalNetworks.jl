@@ -4,6 +4,22 @@
 
 ### New
 
+* **Exchange networks (Phase 4).**
+  * `ExchangePool(compat; pair_ids, attributes)`; non-directed donors (chains) are
+    refused.
+  * `exchange_ensemble(pool; λ)` (marginals on the pool) and `unmatched_probability`
+    (`pᵢᵢ`).
+  * `capped_ensemble(pool; λ, maxcycle)` → `CappedResult`: exact `log Z` and `pᵢᵢ` with
+    cycles of at most `maxcycle` pairs, by cycle enumeration and a memoised subset
+    dynamic programme, for pools up to 25 pairs.
+  * `relaxation_gap(pool; λ, maxcycle)`: `log Z_uncapped − log Z_capped` and the change
+    in each `pᵢᵢ`.
+  * ExchangeClearing.jl extension (weak dependency): `optimal_clearing` and
+    `maximum_clearings` accept an `ExchangePool`; `clearing_comparison(pool; λ,
+    maxcycle)` tabulates `pᵢᵢ` (uncapped, and capped with `capped = true`) against
+    whether each pair is matched in the optimal clearing.
+  * The Theory page states the zero-temperature link, the capped recursion and the
+    relaxation gap.
 * **Multilayer, temporal and null models (Phase 3).**
   * `LayeredNetwork(layers, cross; identity_links, identity_policy, identity_weight)`,
     `supra_adjacency`, `supra_index`. Identity links (`:same_actor`) need an explicit
@@ -66,8 +82,13 @@
 
 ### Differences from the implementation plan
 
-* No ExchangeClearing.jl weak dependency yet: ExchangeClearing.jl is our own sibling
-  package and does not exist yet. The dependency and extension arrive in Phase 4.
+* ExchangeClearing.jl is a weak dependency from Phase 4. Pkg does not allow `[sources]`
+  for weak dependencies, so the test and documentation environments take it from
+  GitHub (`[sources]` there), and CI adds it explicitly on Julia 1.10.
+* `ExchangePool` takes a `nondirected` keyword only to refuse non-directed donors.
+* `clearing_comparison` reports the uncapped `pᵢᵢ`, and the capped one with
+  `capped = true`, next to the optimal clearing's `matched`; without ExchangeClearing.jl
+  it throws an `ArgumentError` saying to load it.
 * `logpartition`'s `rtol` defaults to `nothing` (MatrixPermanents.jl's default sample
   count, `10^6` for the walk), not `1e-3`: with Mann's bound at `conf = 0.99`,
   `rtol = 1e-3` asks for `7.6·10^6 n²` walk samples at μ = 4 and `8.1·10^8 n²` at

@@ -285,6 +285,42 @@ would need an infinite fugacity and is refused.
 **Why reciprocity.** ``\log Z_λ = c_2 λ^2 + O(λ^3)`` with ``c_2`` the reciprocated
 weight, so a null that does not keep reciprocity would mostly test reciprocity.
 
+## Exchange pools
+
+In an exchange pool, vertex ``i`` is an incompatible patient–donor pair and
+``A_{ij} > 0`` when the donor of ``i`` can give to the patient of ``j``. A configuration
+of the cycle-cover ensemble is then a set of disjoint exchange cycles, and ``p_{ii}`` is
+the probability that pair ``i`` is in none.
+
+**Zero temperature.** For 0/1 ``A``, every configuration on ``S`` has weight
+``λ^{|S|}``, so ``Z_λ = \sum_k N_k λ^k`` with ``N_k`` the number of configurations
+covering ``k`` pairs. As ``λ → ∞`` the distribution concentrates on the configurations
+with the largest ``k``, uniformly: ``p_{ii}`` tends to the share of maximum-cardinality
+clearings (without a cap: every permutation supported on ``I + A`` moving the most
+points) that leave ``i`` unmatched, with error ``O(1/λ)``. The same holds under a cap
+for the capped ensemble and capped clearings. Uncapped maximum clearing is a
+maximum-weight assignment on the support of ``I + A`` (Benedek et al. 2023).
+
+**Capped ensemble.** With cycles of at most ``L`` pairs,
+``Z^{(L)}_λ = \sum_{𝒫} \prod_{c ∈ 𝒫} λ^{|c|} \prod_{e ∈ c} A_e`` over packings ``𝒫`` of
+disjoint cycles. For a set ``S`` of pairs with smallest element ``v``, every packing of
+``S`` either leaves ``v`` unmatched or contains exactly one cycle ``c ∋ v``, whose
+smallest pair is ``v``:
+
+```math
+Z^{(L)}(S) = Z^{(L)}(S ∖ v) + \sum_{c:\ \min c = v,\ c ⊆ S} w_c\, Z^{(L)}(S ∖ c),
+```
+
+computed on the log scale with memoisation over the subsets reached. The packings of
+``V`` leaving ``i`` unmatched are the packings of ``V ∖ i``, so
+``p_{ii} = Z^{(L)}(V ∖ i) / Z^{(L)}(V)``. For ``L ≥ n`` this is ``Z_λ``; for ``L = 2``
+the cycles are the reciprocated pairs, a 2-cycle ``\{i, j\}`` weighing ``λ^2 A_{ij}A_{ji}``,
+so ``Z^{(2)}_λ`` is the matching partition function with activity ``λ^2`` and edge
+weights ``A_{ij}A_{ji}``.
+
+**Relaxation gap.** Every capped packing is a cycle cover, so
+``\log Z_λ - \log Z^{(L)}_λ = -\log \Pr_λ(\text{no cycle longer than } L) ≥ 0``.
+
 ## References
 
 * R. Merris, K. R. Rebman, W. Watkins (1981). Permanental polynomials of graphs.
@@ -300,3 +336,6 @@ weight, so a null that does not keep reciprocity would mostly test reciprocity.
   *SIAM J. Comput.* 54(4), FOCS19-81–101.
 * M. Boguñá, M. Á. Serrano (2024). Statistical mechanics of directed networks.
   arXiv:2412.15923.
+* M. Benedek et al. (2023). arXiv:2312.16653.
+* A. E. Roth, T. Sönmez, M. U. Ünver (2004). Kidney exchange. *Q. J. Econ.* 119(2),
+  457–488.

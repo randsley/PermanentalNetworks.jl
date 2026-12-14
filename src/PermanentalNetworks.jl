@@ -25,6 +25,8 @@ export matching_partition, MatchingResult, validate_symmetric
 export LayeredNetwork, supra_adjacency, supra_index, coupling, CouplingResult
 export ContactEvents, snapshot, window_sensitivity
 export reciprocal_null, ReciprocalNull, null_normalised
+export ExchangePool, exchange_ensemble, unmatched_probability, capped_ensemble, CappedResult
+export relaxation_gap, clearing_comparison
 
 include("core/validation.jl")
 include("core/rng.jl")
@@ -38,5 +40,7 @@ include("multilayer/layered.jl")
 include("multilayer/coupling.jl")
 include("temporal/events.jl")
 include("observables/nulls.jl")
+include("exchange/pool.jl")
+include("exchange/capped.jl")
 
 end # module PermanentalNetworks

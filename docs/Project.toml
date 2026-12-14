@@ -1,11 +1,14 @@
 [deps]
+ExchangeClearing = "98167824-c036-4a36-8f7d-650ae2956a16"
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 MatrixPermanents = "3789c504-a494-4d33-8a67-74ca98f790ff"
 PermanentalNetworks = "2882f763-92f3-48fa-b237-6f9f21580075"
 
 [sources]
+ExchangeClearing = {url = "https://github.com/randsley/ExchangeClearing.jl", rev = "main"}
 MatrixPermanents = {url = "https://github.com/randsley/MatrixPermanents.jl", rev = "main"}
 PermanentalNetworks = {path = ".."}
 
 [compat]
+ExchangeClearing = "0.1"
 Documenter = "1.20"
