@@ -23,3 +23,6 @@ results that are to be kept.
 incomplete: it ran on uncommitted code on top of `eb84f0e`, committed minutes later with
 the results as `89e88f5`, and with an unrecorded development revision of
 MatrixPermanents.jl, given only as `0.2.0`.
+
+`results/2026-12-27-2f06bd6e` ran while other Julia processes were using about 2.5 of the
+machine's 8 cores: its accuracy columns are sound, its times are not to be compared.

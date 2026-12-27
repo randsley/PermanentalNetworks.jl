@@ -1,0 +1,23 @@
+Benchmark run 2026-12-27T15:09:32.143
+CPU: Apple M1 (8 logical cores)
+Memory: 16.0 GiB
+OS: Darwin arm64-apple-darwin27.2.0
+Julia threads: 8
+SIS samples per run: 2000; seed: 1
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+PermanentalNetworks: 0.1.0-DEV, commit 36571f918a883df21d25f25b6cfc1020a2a503ad, clean
+MatrixPermanents: 0.2.1, registered, git-tree-sha1 9cd686e748825ed1bd0eb215788b3b533da0bbb1
