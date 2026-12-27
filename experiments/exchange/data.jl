@@ -15,8 +15,9 @@ const POOL_HEADER = join([
      for f in ("lambda", "method", "status", "sec", "maxstderr", "ess")]], ",")
 
 # The rows of one pool, and its line of timings and sampling errors. `ceiling` adds the
-# capped ensemble's pᵢᵢ at λ = 1000 (exact, small pools only).
-function pool_rows(n, split, seed; caps, nrelabel, ceiling)
+# capped ensemble's pᵢᵢ at λ = 1000 (exact, small pools only). pᵢᵢ is computed for the κ
+# with index in `ks`; the columns of the others hold NaN.
+function pool_rows(n, split, seed; caps, nrelabel, ceiling, ks = eachindex(KAPPAS))
     pool = saidman_pool(n; seed)
     A, a = pool.compat, pool.attributes
     sec_local = @elapsed begin
@@ -24,7 +25,9 @@ function pool_rows(n, split, seed; caps, nrelabel, ceiling)
         cyc = cycle_counts(A, 3)
     end
     maxlen(caps) > 3 && (cyc = cycle_counts(A, maxlen(caps)))
-    ps = [idle_probability(A, κ; seed) for κ in KAPPAS]
+    skipped = (; p = fill(NaN, n), λ = NaN, seconds = NaN, method = :skipped, status = :skipped,
+               maxstderr = NaN, ess = NaN)
+    ps = [k in ks ? idle_probability(A, KAPPAS[k]; seed) : skipped for k in eachindex(KAPPAS)]
     sec_clearing = @elapsed out = [unmatched_relabelled(A, c; seed = relabel_seed(seed, r))
                                    for c in caps for r in 1:nrelabel]
     sec_ceiling = @elapsed top = ceiling ?
@@ -49,3 +52,30 @@ function read_table(file)
     return Dict(String(h) => [String(c[j]) for c in cells] for (j, h) in enumerate(head))
 end
 num(t, name) = parse.(Float64, t[name])
+
+# Compute the pools with these seeds, appending to <stem>-n<n>-pairs.csv and -pools.csv
+# after each one. Pools already in both files are skipped, so an interrupted run can go on
+# where it stopped: a pool counts as done once its line is in the pools file, which is
+# written last, and rows of a pool that is not done are dropped first.
+function append_pools(stem, n, split, seeds; caps, nrelabel, ceiling, ks)
+    fpairs, fpools = "$stem-n$n-pairs.csv", "$stem-n$n-pools.csv"
+    if !isfile(fpools)
+        write(fpairs, pair_header(caps, nrelabel) * "\n")
+        write(fpools, POOL_HEADER * "\n")
+    end
+    ncells = count(==(','), POOL_HEADER)
+    lines = filter(l -> count(==(','), l) == ncells, readlines(fpools))      # drop a cut line
+    done = Set(String(Base.split(l, ",")[2]) for l in lines[2:end])
+    rows = readlines(fpairs)
+    kept = [rows[1]; filter(l -> occursin(',', l) && String(Base.split(l, ",")[2]) in done, rows[2:end])]
+    write(fpools, join(lines, "\n") * "\n")
+    write(fpairs, join(kept, "\n") * "\n")
+    for (j, seed) in enumerate(seeds)
+        string(seed) in done && continue
+        t = @elapsed (r, info) = pool_rows(n, split, seed; caps, nrelabel, ceiling, ks)
+        open(io -> println(io, join(r, "\n")), fpairs, "a")
+        open(io -> println(io, info), fpools, "a")
+        println("n = $n, $split $j of $(length(seeds)): ", round(t; digits = 1), " s")
+        flush(stdout)
+    end
+end

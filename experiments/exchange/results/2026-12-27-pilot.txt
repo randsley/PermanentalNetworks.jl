@@ -1,0 +1,24 @@
+Exchange experiment, pilot run, 2026-12-27T18:15:18.620
+Protocol: dev/plans/exchange-experiment.md; settings: experiments/exchange/settings.jl
+Pools: ExchangeClearing.saidman_pool with SAIDMAN_2006. Saidman SL, Roth AE, Sönmez T, Ünver MU, Delmonico FL (2006). Increasing the opportunity of live kidney donation by matching for two- and three-way exchanges. Transplantation 81(5):773-782. doi:10.1097/01.tp.0000195775.77081.25. Table 5 and Methods, 'Simulation With OPTN/SRTR Patient Data' (p. 774-775).
+Parameters: (patient_blood = (O = 0.4814, A = 0.3373, B = 0.1428, AB = 0.0385), donor_blood = (O = 0.4814, A = 0.3373, B = 0.1428, AB = 0.0385), female = 0.409, spouse = 0.4897, pra = (low = 0.7019, medium = 0.2, high = 0.0981), crossmatch = (low = 0.05, medium = 0.45, high = 0.9), spouse_negative_factor = 0.75)
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+PermanentalNetworks: 0.1.0-DEV, commit 90186e3313bf63cca51fbd8d994367638aed57f3, clean
+MatrixPermanents: 0.2.1, registered, git-tree-sha1 9cd686e748825ed1bd0eb215788b3b533da0bbb1
+ExchangeClearing: 0.1.0, https://github.com/randsley/ExchangeClearing.jl#main, git-tree-sha1 c9c3e0282f918df7bde870de9883fbe8bd74974b

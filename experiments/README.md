@@ -10,7 +10,7 @@ leaves open are in `exchange/settings.jl`.
 julia --project=experiments -e 'using Pkg; Pkg.instantiate()'
 julia --project=experiments experiments/exchange/test/runtests.jl            # known answers
 julia --project=experiments -t auto experiments/exchange/generate.jl pilot   # times and errors only
-julia --project=experiments -t auto experiments/exchange/generate.jl main    # committed code only
+julia --project=experiments -t auto experiments/exchange/generate.jl main    # committed code only; hours
 julia --project=experiments -t auto experiments/exchange/analyse.jl experiments/exchange/results/<date>-main
 ```
 

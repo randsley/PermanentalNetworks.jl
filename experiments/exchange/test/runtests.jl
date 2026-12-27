@@ -181,6 +181,21 @@ end
     @test num(t, "cyc_3")[1:12] == cycle_counts(A, 3)[:, 3]
     @test num(t, "outdeg")[1:12] == vec(sum(A; dims = 2))
     @test all(num(t, "unmatched_3_1")[num(t, "cyc_2") .+ num(t, "cyc_3") .== 0] .== 1)
+    # An interrupted run goes on to the same table, with nothing lost or repeated.
+    seeds = 900_000_001:900_000_004
+    kw = (; caps, nrelabel = nrel, ceiling = false, ks = 2)
+    whole, cut = joinpath(dir, "whole"), joinpath(dir, "cut")
+    redirect_stdout(devnull) do
+        append_pools(whole, 12, :train, seeds; kw...)
+        append_pools(cut, 12, :train, seeds[1:2]; kw...)
+        open(io -> print(io, "train,900000003,1,O"), cut * "-n12-pairs.csv", "a")     # cut off
+        open(io -> print(io, "train,900000003,1"), cut * "-n12-pools.csv", "a")
+        append_pools(cut, 12, :train, seeds; kw...)
+    end
+    @test read(cut * "-n12-pairs.csv") == read(whole * "-n12-pairs.csv")
+    @test read_table(cut * "-n12-pools.csv")["pool"] == string.(seeds)
+    w = read_table(whole * "-n12-pairs.csv")
+    @test all(isnan, num(w, "p_1")) && num(w, "p_2") == num(t, "p_2")[1:48]           # only κ₂
     rng = Xoshiro(8)
     for c in ("unmatched_2_1", "unmatched_2_2", "unmatched_3_1", "unmatched_3_2", "ceiling_3")
         t[c] = string.(rand(rng, 0:1, length(t[c])))

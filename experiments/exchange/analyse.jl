@@ -11,6 +11,7 @@ function main(stem)
     tables = Dict(n => read_table("$stem-n$n-pairs.csv") for n in SIZES)
     t = tables[PRIMARY_N]
     k = choose_kappa(sample(t, "train", PRIMARY_CAP))
+    k == Int(num(read_table("$stem-kappa.csv"), "index")[1]) || error("κ differs from the one the run chose")
     lines = ["analysis,n,cap,kappa,gain,lo,hi,verdict,loss_base,loss_test,alpha_base,alpha_test,coef,ntrain,ntest"]
     function report(name, n, cap; kw...)
         r = analyse(tables[n], cap, k; kw...)

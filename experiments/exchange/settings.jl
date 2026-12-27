@@ -20,7 +20,7 @@ const NRELABEL = Dict(25 => 1, 50 => 10, 100 => 1)     # the first is the primar
 const KAPPAS = (0.3, 1.0, 3.0, 10.0, 30.0)
 
 # Marginals: exact when the work allows, else sequential importance sampling.
-const MAXWORK = 1e9
+const MAXWORK = 1e10
 const SIS_NSAMPLES = 10_000
 const SIS_NRUNS = 8
 

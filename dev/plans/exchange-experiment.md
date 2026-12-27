@@ -64,3 +64,19 @@ No pool of the experiment had been drawn. The values are in
   outcome.
 - **Ceiling:** the capped ensemble at λ = 1000, at 25 pairs only: its exact computation does
   not reach 50.
+
+### 27 December 2026, after the pilot: two changes to the computation
+
+The pilot (`experiments/exchange/results/2026-12-27-pilot*`, 5 pools per size) recorded run
+times and sampling errors only; no outcome or predictive score was looked at. As planned
+above, the main run would take about 25 hours.
+
+- **Two stages.** All five κ are computed on the 50-pair training pools only. κ is chosen
+  from them, and only that κ is computed on the test pools and at the other sizes. The
+  analysis is unchanged, and no test pool is drawn before κ is fixed.
+- **Exact work limit** raised from 10⁹ to 10¹⁰ units: the one 25-pair pool above the old
+  limit takes 0.06 s exactly and about 3 s by sampling.
+
+Known limitation, left as it is: at 50 and 100 pairs κ = 1 has much larger sampling errors
+(largest standard error 0.036, against 0.004 for the other κ), which should only count
+against choosing it.
