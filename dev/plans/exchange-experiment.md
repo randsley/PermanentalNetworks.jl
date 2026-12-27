@@ -40,4 +40,27 @@ are recorded as dated amendments at the end, never by editing the text above the
 
 ## Amendments
 
-None.
+### 27 December 2026, before the pilot: settings the protocol left open
+
+No pool of the experiment had been drawn. The values are in
+`experiments/exchange/settings.jl`.
+
+- **Seeds:** size × 10⁶ + offset + k, with offset 0 for training, 100,000 for test and
+  200,000 for pilot pools.
+- **λ:** κ divided by the pool's mean out-degree, so that κ means the same at every size.
+  κ is chosen from 0.3, 1, 3, 10 and 30 at 50 pairs and a cap of 3, then used unchanged in
+  every other analysis.
+- **pᵢᵢ:** exact when the work estimate is within 10⁹ units, else sequential importance
+  sampling with 8 runs of 10,000 samples. Clipped to [10⁻⁴, 1 − 10⁻⁴] before the logit.
+- **Fitting:** ridge penalties from 10⁻⁶ to 1 in powers of ten; 10 folds. Indicators are
+  not standardised.
+- **Bootstrap:** 10,000 resamples of the test pools, percentile interval. The fitted models
+  are held fixed, so it does not cover the choice of training pools.
+- **Shuffled control:** penalties are tuned again for every permutation, κ is not. It is
+  flagged if more than 95 of the 100 permutations gain, or if their median gain exceeds 0.1%.
+- **Cap of 4:** B also counts the 4-cycles through each pair, so that it sees every feasible
+  length. With a cap of 2 it keeps the 3-cycle count.
+- **Relabelling:** 10 random orders at 50 pairs, one at 25 and 100. The first is the primary
+  outcome.
+- **Ceiling:** the capped ensemble at λ = 1000, at 25 pairs only: its exact computation does
+  not reach 50.

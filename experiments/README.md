@@ -1,0 +1,24 @@
+# Experiments
+
+## exchange
+
+Does the uncapped `pᵢᵢ` help predict which pairs optimal clearing leaves unmatched? The
+protocol, fixed before any run, is `dev/plans/exchange-experiment.md`; the settings it
+leaves open are in `exchange/settings.jl`.
+
+```
+julia --project=experiments -e 'using Pkg; Pkg.instantiate()'
+julia --project=experiments experiments/exchange/test/runtests.jl            # known answers
+julia --project=experiments -t auto experiments/exchange/generate.jl pilot   # times and errors only
+julia --project=experiments -t auto experiments/exchange/generate.jl main    # committed code only
+julia --project=experiments -t auto experiments/exchange/analyse.jl experiments/exchange/results/<date>-main
+```
+
+| File | Contents |
+|:--|:--|
+| `pools.jl` | cycle counts, `pᵢᵢ`, and the outcome under a random relabelling |
+| `stats.jl` | ridge logistic regression, cross-validation and bootstrap by pool, permutations |
+| `data.jl` | the tables of pairs and pools |
+| `analysis.jl` | the protocol's comparisons |
+
+The pools are synthetic (Saidman et al. 2006). Nothing here is a clinical result.
