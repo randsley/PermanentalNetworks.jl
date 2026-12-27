@@ -1,0 +1,43 @@
+# Flagship experiment: does pᵢᵢ help predict who stays unmatched?
+
+*Protocol, fixed on 27 December 2026 before any pilot or experiment was run. Later changes
+are recorded as dated amendments at the end, never by editing the text above them.*
+
+**Question.** On synthetic kidney-exchange pools, does the uncapped pᵢᵢ carry information about which pairs optimal clearing leaves unmatched that local network descriptors do not?
+
+## Data, fixed before any results
+- **Pools:** `saidman_pool`, 50 pairs each (primary); 25 and 100 as robustness checks. 200 training and 200 test pools with separate seeds.
+- **Outcome:** pair unmatched in `optimal_clearing` with cycles of at most 3. Pairs are randomly relabelled first, so solver ties don't follow pair order.
+- **Pairs analysed:** only those on at least one cycle of 3 or fewer. The rest can never be matched, so including them would inflate every score.
+
+## Models
+- **A (pair characteristics):** patient and donor blood type, PRA band, patient sex, spousal donor.
+- **B (local structure, primary comparator):** A plus in-degree, out-degree, and the number of 2-cycles and 3-cycles through the pair, all as `log1p`.
+- **Test model:** B plus logit pᵢᵢ, clipped by a fixed rule set before the run.
+- **Fitting:** ridge logistic regression with identical preprocessing. Continuous predictors are standardised from training data only; penalties are tuned by cross-validation grouped by pool.
+- **λ:** chosen from a small grid by the same training-only cross-validation, then frozen.
+- **Ceiling only:** capped pᵢᵢ at large λ nearly equals the outcome averaged over ties, so it is never evidence.
+
+## Decision rule
+- **Measure:** Δ = 100 (L_B − L_test) / L_B, with L the held-out log loss, weighted by pair. The 95% interval comes from a paired bootstrap over whole test pools.
+- **Not established:** the interval includes 0. If it lies wholly below 0, pᵢᵢ made prediction worse.
+- **Detectable but below the minimum:** the interval is above 0 but Δ is under 1%.
+- **Supported:** the interval is above 0 and Δ is at least 1%. **Strong:** the lower bound also exceeds 1%.
+- 1% is our prespecified minimum effect of interest, not a universal threshold. Gains over A are descriptive only.
+
+## Control and sensitivity checks, reported whatever they show
+- **Shuffled control:** 100 within-pool permutations of pᵢᵢ, refitting each time, give a null distribution of Δ. If it sits systematically above 0, stop and investigate the pipeline before interpreting anything.
+- **Nonlinear B:** add squares and pairwise interactions of the continuous predictors to B, then test pᵢᵢ against that.
+- **Others:** equal weight per pool; caps of 2 and 4; other pool sizes; repeated relabelling to average over ties.
+- **Cost:** time per pool for pᵢᵢ and for B's predictors, and pᵢᵢ sampling error, at 25, 50 and 100 pairs, shown beside the gain.
+
+## Steps
+1. Save this protocol as `dev/plans/exchange-experiment.md`, commit and push it before the pilot, so the criterion is dated.
+2. Build `experiments/` with its own environment; test the regression, grouped cross-validation, permutations and bootstrap on simulated data with a known answer.
+3. Pilot 5 pools on separate seeds for run time and sampling error only, with no predictive scores examined. Any change it forces is recorded as a dated amendment before the main run.
+4. Run it once the Mac is idle; save raw per-pair results with seeds, package revisions, parameters and the Saidman citation.
+5. Publish the result as a docs page, positive or negative, with no later change to the criterion. It covers synthetic pools only and makes no clinical claim.
+
+## Amendments
+
+None.
