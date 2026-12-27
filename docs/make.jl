@@ -14,6 +14,12 @@ makedocs(;
     ),
     pages=[
         "Home" => "index.md",
+        "Tutorials" => [
+            "Getting started" => "tutorials/getting_started.md",
+            "Regimes and uncertainty" => "tutorials/regimes.md",
+            "Exchange pools" => "tutorials/exchange.md",
+            "Multilayer coupling" => "tutorials/multilayer.md",
+        ],
         "Theory" => "theory.md",
         "API" => "api.md",
     ],

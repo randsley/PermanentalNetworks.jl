@@ -30,4 +30,14 @@ julia> vertex_deletion(m) ≈ [log(1.5), log(3), log(1.5)]
 true
 ```
 
+## Tutorials
+
+* [Getting started](tutorials/getting_started.md): from an adjacency matrix to
+  marginals, on a network small enough to check by hand.
+* [Regimes and uncertainty](tutorials/regimes.md): exact values, estimates, and how to
+  read their errors.
+* [Exchange pools](tutorials/exchange.md): kidney exchange, caps on cycle length, and
+  optimal clearings.
+* [Multilayer coupling](tutorials/multilayer.md): dependence between layers.
+
 See [Theory](theory.md) for the identities behind each function.

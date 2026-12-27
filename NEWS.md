@@ -4,6 +4,9 @@
 
 ### New
 
+* **Tutorials (Phase 5).** Getting started, regimes and uncertainty, exchange pools, and
+  multilayer coupling, in the documentation; their examples run as doctests or at build
+  time.
 * **Exchange networks (Phase 4).**
   * `ExchangePool(compat; pair_ids, attributes)`; non-directed donors (chains) are
     refused.
