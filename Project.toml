@@ -17,14 +17,11 @@ Graphs = "86223c79-3864-5bf0-83f7-82e725a168b6"
 PermanentalNetworksExchangeClearingExt = "ExchangeClearing"
 PermanentalNetworksGraphsExt = "Graphs"
 
-[sources]
-MatrixPermanents = {url = "https://github.com/randsley/MatrixPermanents.jl", rev = "main"}
-
 [compat]
 ExchangeClearing = "0.1"
 Graphs = "1"
 LinearAlgebra = "1"
-MatrixPermanents = "0.2"
+MatrixPermanents = "0.2.1"
 Random = "1"
 SparseArrays = "1"
 julia = "1.10"

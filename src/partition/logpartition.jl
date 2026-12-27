@@ -163,7 +163,6 @@ julia> regime(C; λ = 0.9)
 function regime(A::AbstractMatrix; λ::Real, selfloops::Bool = false)
     validate_adjacency(A; selfloops)
     _check_lambda(λ)
-    # INTERIM: replace with a public dominance function of MatrixPermanents.jl.
-    μ = Float64(first(MatrixPermanents._best_dominance(Matrix{Float64}(_build_M(A, λ)))))
+    μ = Float64(MatrixPermanents.dominance(Matrix{Float64}(_build_M(A, λ))).mu)
     return (μ >= MatrixPermanents.WALK_MU_MIN ? :dominant : :general), μ
 end

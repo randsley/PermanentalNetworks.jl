@@ -20,10 +20,8 @@ credit rings). All numerical kernels come from
 ## Dependency on MatrixPermanents.jl
 
 The kernels this package needs (`logpermanent`, `permanent_minors`, `sinkhorn`,
-`permanent_bounds`, `bethe_permanent`, the walk estimator and `:auto` estimates) are
-being added to MatrixPermanents.jl and are not yet released. Until they are,
-`Project.toml` takes MatrixPermanents.jl from its `main` branch on GitHub through
-`[sources]` (Julia ≥ 1.11; Julia 1.10 uses the registered release). To work against a
+`permanent_bounds`, `bethe_permanent`, the walk estimator and `:auto` estimates) are in
+MatrixPermanents.jl 0.2.1, which is in the General registry. To work against a
 local checkout instead:
 
 ```julia

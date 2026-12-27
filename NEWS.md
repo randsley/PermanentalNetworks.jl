@@ -102,8 +102,6 @@
   work of one permanent (MatrixPermanents.jl's cost model) fits in `maxwork`.
 * `calibrate_lambda` uses exact marginals by default (`method = :exact`), so the
   bisection is monotone; it returns `(λ, occupancy, regime, mu)`.
-* `regime` uses MatrixPermanents.jl's internal `_best_dominance` (marked `INTERIM`):
-  MatrixPermanents.jl has no public function for the dominance factor alone.
 * `matching_partition` puts λ on each matched edge (dimer), as in the plan's formula
   `Σ λ^|M| ∏ w_e` and in Miao & Yin; `logpartition` puts it on each covered vertex.
 * Miao & Yin's mixing bound is for unweighted graphs at fixed activity; the Glauber
