@@ -1,4 +1,4 @@
-Benchmark run 2026-12-27T15:09:32.143
+Benchmark run 2026-12-27T18:14:51.971
 CPU: Apple M1 (8 logical cores)
 Memory: 16.0 GiB
 OS: Darwin arm64-apple-darwin27.2.0
@@ -19,5 +19,5 @@ Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
 Environment:
   JULIA_NUM_THREADS = auto
 
-PermanentalNetworks: 0.1.0-DEV, commit 36571f918a883df21d25f25b6cfc1020a2a503ad, clean
+PermanentalNetworks: 0.1.0-DEV, commit 90186e3313bf63cca51fbd8d994367638aed57f3, clean
 MatrixPermanents: 0.2.1, registered, git-tree-sha1 9cd686e748825ed1bd0eb215788b3b533da0bbb1
