@@ -3,7 +3,8 @@
 #     julia --project=benchmark -t auto benchmark/run.jl [quick]
 #
 # Writes benchmark/results/<date>-<host-hash>.csv (one row per method and case) and a
-# matching .txt with the machine and package versions. Matrices are random directed
+# matching .txt with the machine and the exact package revisions, read before the run
+# starts (for a checkout: the commit, and whether it had uncommitted changes). Matrices are random directed
 # graphs with uniform(0, 1) weights on a fraction `density` of the off-diagonal entries
 # (seeded); λ is a multiple of 1/r(A), r(A) the smaller of the largest row and column
 # sums, so `lambda_r = λ r(A)` is comparable across sizes (the walk applies below 0.8).
@@ -11,6 +12,7 @@
 
 using PermanentalNetworks, MatrixPermanents, LinearAlgebra, Random, Printf, Dates
 using InteractiveUtils: versioninfo
+import Pkg
 
 const QUICK = "quick" in ARGS
 const NS = QUICK ? [8, 12] : [8, 12, 16, 20, 30, 50]
@@ -32,7 +34,31 @@ function timed(f)
     return r, t
 end
 
+# What was installed for `mod`, one line. A package tracked by path is a git checkout: its
+# commit, and any uncommitted changes (the results directory aside, which runs write to).
+# Any other package is identified by the tree hash in the manifest, never by git: its
+# install directory could lie inside an unrelated repository.
+function revision(mod::Module)
+    info = get(Pkg.dependencies(), Base.PkgId(mod).uuid, nothing)
+    info === nothing && error("$mod is not in the active environment: run with --project=benchmark")
+    if info.is_tracking_path
+        dir = info.source
+        head = try
+            readchomp(`git -C $dir rev-parse HEAD`)
+        catch
+            error("cannot record the revision of $mod: $dir is not a readable git checkout")
+        end
+        changes = readlines(`git -C $dir status --porcelain -- . :\(exclude\)benchmark/results`)
+        isempty(changes) && return "$(info.version), commit $head, clean"
+        @warn "$mod has uncommitted changes: commit $head does not identify the code measured" changes
+        return "$(info.version), commit $head, DIRTY ($(length(changes)) changed or untracked paths)"
+    end
+    from = info.is_tracking_repo ? "$(info.git_source)#$(info.git_revision)" : "registered"
+    return "$(info.version), $from, git-tree-sha1 $(info.tree_hash)"
+end
+
 function main()
+    revisions = [string(m) => revision(m) for m in (PermanentalNetworks, MatrixPermanents)]
     rows = String[]
     push!(rows, "kind,n,density,lambda_r,requested,method,seconds,logZ,abs_err_logZ,loglower,logupper," *
                 "logstderr,max_abs_err_P,status")
@@ -105,14 +131,7 @@ function main()
         println(io)
         versioninfo(io)
         println(io)
-        for (name, mod) in (("PermanentalNetworks", PermanentalNetworks),
-                            ("MatrixPermanents", MatrixPermanents))
-            dir = pkgdir(mod)
-            rev = try
-                readchomp(`git -C $dir rev-parse HEAD`)
-            catch
-                string(pkgversion(mod))
-            end
+        for (name, rev) in revisions
             println(io, name, ": ", rev)
         end
     end
