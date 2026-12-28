@@ -109,4 +109,19 @@ end
     @test marginals(A; λ = 1.0, maxwork = 1, seed = 1, nsamples = 500).method === :sis
     @test marginals(A; λ = 1.0, maxwork = 1, allow_random = false).method === :bethe
     @test_throws ArgumentError marginals(A; λ = 1.0, method = :sis, nruns = 1)
+    @testset ":auto prices the minors, not the permanent" begin
+        work = PermanentalNetworks._minors_work
+        # A two-way path of 45 vertices: its permanent is cheap (narrow band), while all
+        # its minors would take 45² · 2⁴⁴ updates.
+        B = [Float64(abs(i - j) == 1) for i in 1:45, j in 1:45]
+        @test PermanentalNetworks.MatrixPermanents.plan(B + I).cost * 45 < 1e10
+        @test work(B + I) == 45^2 * 2.0^44
+        m = marginals(B; λ = 1.0, seed = 1, nsamples = 500)
+        @test m.method === :sis && !m.exact
+        # Large but in small strongly connected parts: 20 triangles joined one way.
+        T = [Float64((i - 1) ÷ 3 == (j - 1) ÷ 3 ? i != j : j == i + 1) for i in 1:60, j in 1:60]
+        @test work(T + I) == 20 * 9 * 4
+        e = marginals(T; λ = 1.0)
+        @test e.method === :exact && all(e.P[i, i] ≈ 1 / 3 for i in 1:60)
+    end
 end

@@ -101,8 +101,10 @@
 * `method = :auto` follows MatrixPermanents.jl, which uses sequential importance
   sampling (with its certified bracket) for general blocks when `allow_random`, and the
   Bethe approximation only with `allow_random = false`; the plan named Bethe.
-* `marginals` with `method = :auto` chooses exact marginals when about `n` times the
-  work of one permanent (MatrixPermanents.jl's cost model) fits in `maxwork`.
+* `marginals` with `method = :auto` chooses exact marginals when the work of all the
+  permanental minors, `Σ n_b² 2^(n_b − 1)` over the strongly connected parts, fits in
+  `maxwork`. It used `n` times the work of one permanent, which on sparse networks can be
+  far too low: a 50-vertex network was computed "exactly" for over an hour per λ.
 * `calibrate_lambda` uses exact marginals by default (`method = :exact`), so the
   bisection is monotone; it returns `(λ, occupancy, regime, mu)`.
 * `matching_partition` puts λ on each matched edge (dimer), as in the plan's formula

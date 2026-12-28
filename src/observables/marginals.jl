@@ -68,9 +68,10 @@ probability that ``i`` is idle.
   Self-normalised estimates carry a bias of order ``1/\\text{nsamples}``.
 * `:bethe`: the beliefs of the Bethe approximation (`bethe_permanent`), with
   `exact = false`. Derived scores inherit their error.
-* `:auto`: `:exact` when about ``n`` times the work of one permanent (from
-  `MatrixPermanents.plan`) is within `maxwork`, else `:sis` if `allow_random`, else
-  `:bethe`.
+* `:auto`: `:exact` when the work of the minors, ``\\sum_b n_b^2 2^{n_b - 1}`` over the
+  strongly connected parts of sizes ``n_b``, is within `maxwork`, else `:sis` if
+  `allow_random`, else `:bethe`. This can be far more than the work of the permanent
+  alone, which also uses sparsity, so `P` can be sampled where `logpartition` is exact.
 
 For `:exact` and `:bethe`, `logZ` and its provenance come from [`logpartition`](@ref)
 (exact with `:exact`; `:auto` with the given keywords for `:bethe`), so it can be exact
@@ -101,9 +102,7 @@ function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork:
     M = _build_M(A, λ)
     Md = _dense(M)
     if method === :auto
-        n = size(Md, 1)
-        method = MatrixPermanents.plan(Md).cost * n <= maxwork ? :exact :
-                 allow_random ? :sis : :bethe
+        method = _minors_work(Md) <= maxwork ? :exact : allow_random ? :sis : :bethe
     end
     if method === :exact
         P = _exact_marginals(Md)
@@ -119,6 +118,19 @@ function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork:
                         kwargs...)
     reg, _ = regime(A; λ, selfloops)
     return MarginalResult(copy(b.beliefs), part.logZ, :bethe, reg, false, nothing, NaN, M, λ, part)
+end
+
+# The work of `permanent_minors`: one pass over the subsets of columns of each fully
+# indecomposable block, updating all its n_b² minors. The diagonal of M = I + λA is
+# nonzero, so the blocks are the strongly connected components. `MatrixPermanents.plan`
+# must not be used here: it prices the permanent alone, whose structured methods can be
+# many orders of magnitude cheaper than the minors.
+function _minors_work(M::AbstractMatrix)
+    sizes = Dict{Int, Int}()
+    for c in _scc(M)
+        sizes[c] = get(sizes, c, 0) + 1
+    end
+    return sum(nb == 1 ? 1.0 : nb^2 * 2.0^(nb - 1) for nb in values(sizes); init = 0.0)
 end
 
 function _sis_marginals(M::Matrix{Float64}, λ, nsamples::Integer, nruns::Integer, seed,
