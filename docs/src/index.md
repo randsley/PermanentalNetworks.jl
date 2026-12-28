@@ -40,4 +40,9 @@ true
   optimal clearings.
 * [Multilayer coupling](tutorials/multilayer.md): dependence between layers.
 
+## Experiments
+
+* [Does pᵢᵢ predict who stays unmatched?](experiments/exchange.md): a test on synthetic
+  exchange pools, with the protocol fixed in advance.
+
 See [Theory](theory.md) for the identities behind each function.

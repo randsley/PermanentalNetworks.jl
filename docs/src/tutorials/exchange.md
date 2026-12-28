@@ -129,6 +129,6 @@ A pair left out of only some of them is unmatched by a tie-break, not by necessi
 
 * Exchanges are cycles only. Chains started by a non-directed donor are out of scope, and
   [`ExchangePool`](@ref) refuses them.
-* The comparison describes one pool. Whether these probabilities predict who stays
-  unmatched, beyond blood type and sensitisation, is an open question that this package
-  is meant to test, not a result.
+* The comparison describes one pool. Over many synthetic pools, these probabilities do
+  help predict who stays unmatched, beyond blood type, sensitisation, degrees and short
+  cycles: see [the experiment](../experiments/exchange.md) and its limits.

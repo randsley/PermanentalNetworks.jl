@@ -20,6 +20,9 @@ makedocs(;
             "Exchange pools" => "tutorials/exchange.md",
             "Multilayer coupling" => "tutorials/multilayer.md",
         ],
+        "Experiments" => [
+            "Unmatched pairs" => "experiments/exchange.md",
+        ],
         "Theory" => "theory.md",
         "API" => "api.md",
     ],

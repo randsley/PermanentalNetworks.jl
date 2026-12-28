@@ -4,6 +4,10 @@
 
 ### New
 
+* **Exchange experiment (Phase 5).** On synthetic pools, the uncapped `pᵢᵢ` improves the
+  prediction of which pairs optimal clearing leaves unmatched, beyond local network
+  structure (log loss 18.6 % lower, 95 % interval 16.8 to 20.5). Protocol, code and data
+  are in `dev/plans/exchange-experiment.md` and `experiments/exchange`.
 * **Tutorials (Phase 5).** Getting started, regimes and uncertainty, exchange pools, and
   multilayer coupling, in the documentation; their examples run as doctests or at build
   time.
