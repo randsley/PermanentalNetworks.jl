@@ -7,7 +7,8 @@
 # `main` writes one row per pair and one per pool for each size, and refuses to start from
 # uncommitted code. It computes every κ on the primary training pools only, chooses κ, and
 # uses that one everywhere else. It saves after every pool; naming an interrupted run goes
-# on with it, with the same revisions only. Pools run one after another, so that the times
+# on with it. With other revisions it does so only if they reproduce saved pools exactly,
+# and records them. Pools run one after another, so that the times
 # mean something.
 
 using Dates, MatrixPermanents
@@ -50,8 +51,18 @@ function main_run(stem)
     any(r -> occursin("DIRTY", r.second), revs) && error("the main run must start from committed code")
     if isfile(stem * ".txt")
         text = readlines(stem * ".txt")
-        all(r -> "$(r.first): $(r.second)" in text, revs) ||
-            error("$stem was started with other revisions: finish it with those, or start a new run")
+        if !all(r -> "$(r.first): $(r.second)" in text, revs)
+            same = reproduces("$stem-n$PRIMARY_N", PRIMARY_N, :train; caps = CAPS[PRIMARY_N],
+                              nrelabel = NRELABEL[PRIMARY_N], ceiling = PRIMARY_N <= 25,
+                              ks = eachindex(KAPPAS))
+            isempty(same) && error("$stem was started with other revisions, which these do not " *
+                                   "reproduce: finish it with those, or start a new run")
+            open(stem * ".txt", "a") do io
+                println(io, "\nContinued ", Dates.now(), " with the revisions below, which reproduce ",
+                        "exactly the saved pools ", join(same, ", "))
+                foreach(r -> println(io, r.first, ": ", r.second), revs)
+            end
+        end
     else
         write_provenance(stem * ".txt", "Exchange experiment, main run", revs)
     end

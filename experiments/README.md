@@ -21,4 +21,7 @@ julia --project=experiments -t auto experiments/exchange/analyse.jl experiments/
 | `data.jl` | the tables of pairs and pools |
 | `analysis.jl` | the protocol's comparisons |
 
+An interrupted main run goes on with `generate.jl main <date>-main`. After a change of code
+it does so only if the new code reproduces saved pools exactly.
+
 The pools are synthetic (Saidman et al. 2006). Nothing here is a clinical result.

@@ -194,6 +194,10 @@ end
     end
     @test read(cut * "-n12-pairs.csv") == read(whole * "-n12-pairs.csv")
     @test read_table(cut * "-n12-pools.csv")["pool"] == string.(seeds)
+    # A run goes on with other code only if that reproduces what is saved.
+    @test length(reproduces(cut * "-n12", 12, :train; kw...)) == 3
+    @test isempty(reproduces(cut * "-n12", 12, :train; kw..., ks = 1))
+    @test isempty(reproduces(cut * "-none", 12, :train; kw...))
     w = read_table(whole * "-n12-pairs.csv")
     @test all(isnan, num(w, "p_1")) && num(w, "p_2") == num(t, "p_2")[1:48]           # only κ₂
     rng = Xoshiro(8)

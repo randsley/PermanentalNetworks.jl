@@ -80,3 +80,29 @@ above, the main run would take about 25 hours.
 Known limitation, left as it is: at 50 and 100 pairs κ = 1 has much larger sampling errors
 (largest standard error 0.036, against 0.004 for the other κ), which should only count
 against choosing it.
+
+### 28 December 2026, during stage 1 of the main run: which pools are computed exactly
+
+The main run was stopped after 85 of the 200 training pools at 50 pairs. No predictive
+score had been looked at, κ had not been chosen, and no test pool had been computed. (Two
+work estimates, before and after the fix, were made for every pool from its compatibilities
+alone.)
+
+- **Cause.** `marginals` compared the work limit with the cost of one permanent, but its
+  exact method computes all the permanental minors, which can take many orders of
+  magnitude more. Pool 50000082 took 6.7 hours, against about 41 s for a sampled pool, and
+  pool 50000086 was unfinished after nearly 5 hours. Raising the limit to 10¹⁰ let in more
+  such pools, but the old limit would not have kept them all out.
+- **Change.** `marginals` now estimates the work of the minors themselves. The limit stays
+  at 10¹⁰, in these units. Pools whose large strongly connected part made them slow are
+  sampled, as the others of that size already were. Settings, models, comparisons and the
+  decision rule are unchanged.
+- **Data kept.** All 85 finished pools are kept. 84 were sampled, by code this change does
+  not touch: three of them, recomputed with the new code, came out identical. Pool
+  50000082 keeps its exact pᵢᵢ, the same quantity without sampling error; the new code
+  would sample it. Compared with it, sampling was within 3 standard errors for 238 of 250
+  values, and off by at most 0.0033, except at κ = 1 (at most 0.033), the limitation
+  already noted above.
+- **Going on with a run.** `generate.jl` now continues a run with other code only if that
+  code reproduces the first, middle and last saved primary training pools exactly, and it
+  records the new revisions in the run's `.txt` file.

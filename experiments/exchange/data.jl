@@ -79,3 +79,18 @@ function append_pools(stem, n, split, seeds; caps, nrelabel, ceiling, ks)
         flush(stdout)
     end
 end
+
+# Recompute the first, middle and last saved pools of <stem>-pools.csv. Their seeds if
+# every row of pairs comes out identical, else none (nor if nothing is saved).
+function reproduces(stem, n, split; kw...)
+    isfile("$stem-pools.csv") || return Int[]
+    seeds = parse.(Int, read_table("$stem-pools.csv")["pool"])
+    isempty(seeds) && return seeds
+    saved = readlines("$stem-pairs.csv")
+    chosen = unique(seeds[[1, (1 + end) ÷ 2, end]])
+    same = all(chosen) do seed
+        rows, _ = pool_rows(n, split, seed; kw...)
+        rows == filter(l -> startswith(l, "$split,$seed,"), saved)
+    end
+    return same ? chosen : Int[]
+end
