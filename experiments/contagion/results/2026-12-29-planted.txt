@@ -1,0 +1,22 @@
+Contagion experiment, planted effects (no contagion simulated), 2026-12-29T01:53:11.336
+Protocol: dev/plans/contagion-tests.md; settings: experiments/contagion/settings.jl
+Share of within-set variance of log Zλ/n that is added sampling noise: 0.0
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+PermanentalNetworks: 0.1.0-DEV, commit e5b7c619d39c0f4fc429066dec756f19f5b62c2b, clean
+MatrixPermanents: 0.2.1, registered, git-tree-sha1 9cd686e748825ed1bd0eb215788b3b533da0bbb1
