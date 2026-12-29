@@ -56,3 +56,9 @@ An interrupted main run goes on with `generate.jl <date>-main`.
 `explore_mechanism.jl` is exploratory: which cycle, spectral and approximate quantities absorb
 the gain, on the training sets only. It informed the protocol of the next experiment,
 `dev/plans/contagion-mechanism.md`, which has not been run.
+
+## clearing
+
+Would cycle covers help to clear invoices between firms? A feasibility check on real invoices, with
+a negative answer: almost all that can be settled is two firms cancelling mutual debts. See
+`clearing/README.md`.

@@ -1,13 +1,16 @@
 [deps]
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 ExchangeClearing = "98167824-c036-4a36-8f7d-650ae2956a16"
+HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"
 InteractiveUtils = "b77e0a4c-d291-57a0-90e8-8db25a27a240"
+JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 MatrixPermanents = "3789c504-a494-4d33-8a67-74ca98f790ff"
 PermanentalNetworks = "2882f763-92f3-48fa-b237-6f9f21580075"
 Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
