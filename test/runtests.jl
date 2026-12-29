@@ -19,6 +19,9 @@ include("temporal.jl")
 include("nulls.jl")
 include("exchange.jl")
 include("audit.jl")
+include("susceptibility.jl")
+include("cyclelengths.jl")
+include("feedback.jl")
 
 @testset "Graphs extension" begin
     @test Base.get_extension(PermanentalNetworks, :PermanentalNetworksGraphsExt) === nothing

@@ -1,5 +1,15 @@
 # News
 
+## Planned for v0.2.0
+
+* **`susceptibility(A; λ)`**: the covariance of the vertices' activity, which is how each
+  vertex's occupancy responds to another vertex's own `λ`. Exact, for small networks.
+* **`cycle_lengths(A; λ)`**: the expected number of cycles of each length, and each vertex's
+  probability of being in one. Exact, for components of up to about 20 vertices.
+* **`feedback_balance(J; λ)`** and **`feedback_by_order(J)`**: how far positive and negative
+  feedback cancel in a signed interaction matrix, as `det(I - λJ) / per(I + λ|J|)` and for
+  each number of vertices. New tutorial: feedback in a food web.
+
 ## Unreleased
 
 ### Changed after an audit of the API (29 December 2026)

@@ -114,6 +114,49 @@ the directed 3-cycles, each counted once: ``c_3 = \operatorname{tr}(A^3)/3``, si
 with a zero diagonal every closed walk of length 3 is a 3-cycle, counted once per
 starting vertex.
 
+## Susceptibility
+
+Give each vertex its own fugacity ``λ_i``, multiplying row ``i`` of ``A``. A configuration
+then has weight ``\prod_{i\text{ active}} λ_i`` times its edge weights, so
+``∂ \log Z / ∂ \log λ_j = \mathrm{occ}_j``, the probability that ``j`` is active, and
+
+```math
+χ_{ij} = \frac{∂\,\mathrm{occ}_i}{∂ \log λ_j} = \frac{∂^2 \log Z}{∂ \log λ_i\, ∂ \log λ_j}
+       = \operatorname{Cov}(a_i, a_j),
+```
+
+with ``a_i = 1`` when ``i`` is active, else 0. The matrix is symmetric and positive
+semidefinite. Its row sums are ``d\,\mathrm{occ}_i / d\log λ`` for a common ``λ``, and its
+total is the variance of the number of active vertices.
+
+Configurations with ``j`` idle are the configurations of the network without ``j``. With
+``q_i`` the probability that ``i`` is idle, and ``q_i^{(j)}`` the same in the network without
+``j``,
+
+```math
+χ_{ij} = q_j \bigl(q_i^{(j)} - q_i\bigr) \quad (i ≠ j), \qquad χ_{ii} = q_i (1 - q_i).
+```
+
+`susceptibility` computes this from the exact marginals of the ``n`` networks with one vertex
+deleted. ``Z`` factorises over the strongly connected components, so ``χ_{ij} = 0`` between
+them.
+
+## Cycle lengths
+
+The configurations that contain a given cycle ``c`` are those of the network without its
+vertices, so ``c`` occurs with probability ``w(c)\, Z_λ(A ∖ c) / Z_λ(A)``, where ``w(c)`` is the
+product of its ``λA_{ij}``. Cycles through the same set ``S`` of vertices share the factor
+``Z_λ(A ∖ S)``. With ``h(S)`` the total weight of the cycles through exactly ``S``, the expected
+number of cycles of length ``ℓ`` is
+
+```math
+\sum_{|S| = ℓ} h(S) \frac{Z_λ(A ∖ S)}{Z_λ(A)},
+```
+
+and restricting the sum to the sets that contain ``i`` gives the probability that ``i`` is in a
+cycle of length ``ℓ``. `cycle_lengths` finds ``h`` by extending paths one vertex at a time, and
+``Z`` of every set ``S`` from its smallest vertex, which is fixed or in one cycle.
+
 ## Permanental polynomial
 
 The coefficients ``c_k = \sum_{|S| = k} \operatorname{per}(A[S])`` of
@@ -128,6 +171,32 @@ Watkins 1981):
 by the same expansion over fixed points, and so
 ``Z_λ = (-λ)^n \operatorname{per}(-λ^{-1} I - A)``, since
 ``\operatorname{per}(cB) = c^n \operatorname{per}(B)``.
+
+## Signed feedback
+
+Let ``J`` have entries of either sign, and let ``|J|`` be the matrix of their absolute values.
+The sign of a permutation is ``(-1)^{|c| - 1}`` for each of its cycles ``c``, and each vertex on
+a cycle brings a factor ``-λ`` from ``I - λJ``, so a cycle contributes ``-λ^{|c|} \prod_{(i,j)
+\in c} J_{ij}``. Hence
+
+```math
+\det(I - λJ) = \sum_{\text{configurations}} \prod_{c}
+  \Bigl(-λ^{|c|} \prod_{(i,j) \in c} J_{ij}\Bigr),
+```
+
+the sum of ``\operatorname{per}(I + λ|J|)`` with a minus sign for each cycle of positive product.
+Their ratio ``Φ_λ`` lies in ``[-1, 1]``, and is 1 for every ``λ`` exactly when no cycle is
+positive.
+
+The coefficients of ``λ^k`` are those of the characteristic polynomial ``\det(xI - J)``, with
+``x = 1/λ``. If all eigenvalues of ``J`` have negative real parts, they are all positive, and so
+is ``Φ_λ``. Conversely, ``Φ_λ > 0`` for every ``λ > 0`` says only that ``J`` has no positive real
+eigenvalue. The ratio of the two coefficients of ``λ^k`` is, up to its sign, the weighted
+feedback at level ``k`` of Dambacher et al. (2003), who computed it from the same determinant
+and permanent.
+
+`feedback_balance` computes the determinant exactly, in integer arithmetic, since it can cancel
+completely.
 
 ## Entropy
 
@@ -355,3 +424,7 @@ weights ``A_{ij}A_{ji}``.
   arXiv:2312.16653.
 * A. E. Roth, T. Sönmez, M. U. Ünver (2004). Kidney exchange. *Q. J. Econ.* 119(2),
   457–488.
+* J. M. Dambacher, H. W. Li, P. A. Rossignol (2002). Relevance of community structure in
+  assessing indeterminacy of ecological predictions. *Ecology* 83(5), 1372–1385.
+* J. M. Dambacher, H.-K. Luh, H. W. Li, P. A. Rossignol (2003). Qualitative stability and
+  ambiguity in model ecosystems. *Am. Nat.* 161(6), 876–888.

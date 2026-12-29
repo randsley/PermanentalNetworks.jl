@@ -19,6 +19,7 @@ makedocs(;
             "Regimes and uncertainty" => "tutorials/regimes.md",
             "Exchange pools" => "tutorials/exchange.md",
             "Multilayer coupling" => "tutorials/multilayer.md",
+            "Feedback in a food web" => "tutorials/feedback.md",
         ],
         "Experiments" => [
             "Unmatched pairs" => "experiments/exchange.md",

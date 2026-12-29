@@ -37,6 +37,15 @@ vertex_deletion
 edge_deletion
 configuration_entropy
 free_energy_density
+susceptibility
+cycle_lengths
+```
+
+## Signed networks: feedback
+
+```@docs
+feedback_balance
+feedback_by_order
 ```
 
 ## Undirected networks: matchings

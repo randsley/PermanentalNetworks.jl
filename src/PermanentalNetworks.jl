@@ -21,6 +21,8 @@ export logpartition, PartitionResult, regime
 export lambda_grid, calibrate_lambda, small_lambda_terms, partition_polynomial
 export marginals, MarginalResult
 export occupancy, vertex_deletion, edge_deletion, configuration_entropy, free_energy_density
+export susceptibility, cycle_lengths
+export feedback_balance, feedback_by_order
 export matching_partition, MatchingResult, validate_symmetric
 export LayeredNetwork, supra_adjacency, supra_index, coupling, CouplingResult
 export ContactEvents, snapshot, window_sensitivity
@@ -33,8 +35,11 @@ include("core/rng.jl")
 include("partition/logpartition.jl")
 include("observables/marginals.jl")
 include("observables/derived.jl")
+include("observables/susceptibility.jl")
+include("observables/cyclelengths.jl")
 include("partition/lambda.jl")
 include("partition/polynomial.jl")
+include("observables/feedback.jl")
 include("partition/matching.jl")
 include("multilayer/layered.jl")
 include("multilayer/coupling.jl")
