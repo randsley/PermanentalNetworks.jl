@@ -1,0 +1,8 @@
+50 vertices, test sets: noise share of within-set variance: prevalence 0.00032, log Zλ / n 4.16e-6; seconds per network: log Zλ 0.612, B 0.000805
+  exact: 763 networks, largest standard error of log Zλ / n 0.0
+  mixed: 2992 networks, largest standard error of log Zλ / n 0.00113
+  sis: 245 networks, largest standard error of log Zλ / n 0.000575
+100 vertices, test sets: noise share of within-set variance: prevalence 0.000214, log Zλ / n 2.14e-5; seconds per network: log Zλ 1.43, B 0.00336
+  mixed: 3954 networks, largest standard error of log Zλ / n 0.0039
+  sis: 38 networks, largest standard error of log Zλ / n 0.000757
+  exact: 8 networks, largest standard error of log Zλ / n 0.0
