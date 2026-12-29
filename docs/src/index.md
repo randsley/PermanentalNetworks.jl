@@ -39,6 +39,10 @@ true
 * [Exchange pools](tutorials/exchange.md): kidney exchange, caps on cycle length, and
   optimal clearings.
 * [Multilayer coupling](tutorials/multilayer.md): dependence between layers.
+* [Feedback in a food web](tutorials/feedback.md): how far positive and negative feedback
+  cancel in a signed network.
+* [Exchange cycles in a Bose gas](tutorials/bosegas.md): cycle lengths and marginals checked
+  against exact results from physics.
 
 ## Experiments
 

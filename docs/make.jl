@@ -20,6 +20,7 @@ makedocs(;
             "Exchange pools" => "tutorials/exchange.md",
             "Multilayer coupling" => "tutorials/multilayer.md",
             "Feedback in a food web" => "tutorials/feedback.md",
+            "Exchange cycles in a Bose gas" => "tutorials/bosegas.md",
         ],
         "Experiments" => [
             "Unmatched pairs" => "experiments/exchange.md",

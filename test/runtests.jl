@@ -21,6 +21,7 @@ include("exchange.jl")
 include("audit.jl")
 include("susceptibility.jl")
 include("cyclelengths.jl")
+include("bosegas.jl")
 include("feedback.jl")
 
 @testset "Graphs extension" begin

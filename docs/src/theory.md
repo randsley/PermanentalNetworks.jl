@@ -428,3 +428,7 @@ weights ``A_{ij}A_{ji}``.
   assessing indeterminacy of ecological predictions. *Ecology* 83(5), 1372–1385.
 * J. M. Dambacher, H.-K. Luh, H. W. Li, P. A. Rossignol (2003). Qualitative stability and
   ambiguity in model ecosystems. *Am. Nat.* 161(6), 876–888.
+* P. Borrmann, G. Franke (1993). Recursion formulas for quantum statistical partition
+  functions. *J. Chem. Phys.* 98, 2484–2485.
+* O. Penrose, L. Onsager (1956). Bose–Einstein condensation and liquid helium. *Phys.
+  Rev.* 104, 576–584.

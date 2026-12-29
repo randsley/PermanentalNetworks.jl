@@ -9,6 +9,8 @@
 * **`feedback_balance(J; λ)`** and **`feedback_by_order(J)`**: how far positive and negative
   feedback cancel in a signed interaction matrix, as `det(I - λJ) / per(I + λ|J|)` and for
   each number of vertices. New tutorial: feedback in a food web.
+* **New tutorial: exchange cycles in a Bose gas**, with a test of `marginals` and
+  `cycle_lengths` against the exact results for an ideal gas in a trap.
 
 ## Unreleased
 
