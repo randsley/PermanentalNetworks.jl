@@ -131,25 +131,12 @@ function logpartition(A::AbstractMatrix; λ::Real, method::Symbol = :auto,
     else
         permanent_estimate(M; method = :bethe)
     end
-    if e.method === :exact && _needs_balance(M)
-        l = _log_permanent(M)
-        return PartitionResult(λ, l, :exact, e.regime, e.mu, l, l, 0.0, e.nsamples, e.seed,
-                               e.status, e.blocks)
-    end
     return PartitionResult(λ, e.logvalue, e.method, e.regime, e.mu, e.loglower, e.logupper,
                            e.logstderr, e.nsamples, e.seed, e.status, e.blocks)
 end
 
-# log per(M) for a non-negative M with a positive permanent. In machine floating point the
-# error grows like eps times the largest entry, so a matrix with large entries is balanced
-# first: per(M) = per(S) exp(-Σ log r - Σ log c) for the Sinkhorn scaling S = r M c.
-_needs_balance(M::AbstractMatrix) = eltype(M) <: Base.IEEEFloat && maximum(M) > 1e3
-
-function _log_permanent(M::Matrix)
-    _needs_balance(M) || return Float64(first(logpermanent(M)))
-    s = MatrixPermanents.sinkhorn(M)
-    return Float64(first(logpermanent(Matrix{Float64}(s.S)))) - sum(s.logr) - sum(s.logc)
-end
+# log per(M) for a non-negative M with a positive permanent.
+_log_permanent(M::Matrix) = Float64(first(logpermanent(M)))
 
 """
     regime(A; λ, selfloops = false) -> (regime, μ)

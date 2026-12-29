@@ -46,7 +46,7 @@ theory behind every function, and two experiments whose protocols were fixed in 
 
 The kernels this package needs (`logpermanent`, `permanent_minors`, `sinkhorn`,
 `permanent_bounds`, `bethe_permanent`, the walk estimator and `:auto` estimates) are in
-MatrixPermanents.jl 0.2.1, which is in the General registry. To work against a
+MatrixPermanents.jl 0.2.2, which is in the General registry. To work against a
 local checkout instead:
 
 ```julia

@@ -11,4 +11,4 @@ PermanentalNetworks = {path = ".."}
 [compat]
 ExchangeClearing = "0.1"
 Documenter = "1.20"
-MatrixPermanents = "0.2.1"
+MatrixPermanents = "0.2.2"
