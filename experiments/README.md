@@ -55,7 +55,31 @@ An interrupted main run goes on with `generate.jl <date>-main`.
 
 `explore_mechanism.jl` is exploratory: which cycle, spectral and approximate quantities absorb
 the gain, on the training sets only. It informed the protocol of the next experiment,
-`dev/plans/contagion-mechanism.md`, which has not been run.
+`dev/plans/contagion-mechanism.md`.
+
+## mechanism
+
+What does `log Zλ` capture that the first contagion experiment's measures do not: longer cycles,
+closed walks, spectral structure, or competition between cycles for vertices? And is its Bethe
+approximation enough? The protocol is `dev/plans/contagion-mechanism.md`. **Not run yet.**
+
+```
+julia --project=experiments -t auto experiments/mechanism/test/runtests.jl     # known answers
+julia --project=experiments -t auto experiments/mechanism/planted.jl           # what the design can detect
+julia --project=experiments -t auto experiments/mechanism/pilot.jl             # times and noise only
+julia --project=experiments -t auto experiments/mechanism/generate.jl          # committed code only; hours
+julia --project=experiments -t auto experiments/mechanism/analyse.jl experiments/mechanism/results/<date>-main
+```
+
+Networks, simulation and bootstrap are those of `contagion/`.
+
+| File | Contents |
+|:--|:--|
+| `features.jl` | cycle and overlap counts, traces, spectral shape, Bethe and signed values |
+| `models.jl` | the five comparators, ridge with two penalties, the decisions, boosted trees |
+| `planted.jl` | error rates of both decisions on known effects |
+| `data.jl`, `run.jl` | the main run: tables, order, resuming |
+| `report.jl` | the protocol's comparisons, controls first |
 
 ## clearing
 

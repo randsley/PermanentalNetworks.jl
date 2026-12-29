@@ -102,3 +102,43 @@ roughly 9,000 test sets. A 2% margin needs about 800, and matches the earlier th
 ## Limits known now
 One contagion model, synthetic networks, two sizes, κ fixed at 3. The comparators stop at cycles of length 6
 and at pairs of cycles, so "beyond C₅" means beyond these, not beyond every statistic of cycles.
+
+## Amendments
+
+### 29 December 2026, before the pilot: more training sets, a change to the model, and settings left open
+
+No contagion had been simulated on any network of this experiment. The figures are in
+`experiments/mechanism/results/2026-12-29-planted.csv`.
+
+- **More sets.** With 800 training and 800 test sets, a true gain of 2% in question 1 was found in 75% of
+  600 repeats (80% required), and a true gain of 2% in question 2 was wrongly called equivalent in 6.0%
+  (at most 5% allowed). The main run uses **1,200 training and 800 test sets** of 50 vertices. The size was
+  chosen from 600 repeats and checked on new draws, 1,000 repeats each:
+
+  | Requirement | Limit | Found |
+  |:--|--:|--:|
+  | question 1, true gain 2%: found | at least 80% | 85.1% |
+  | question 2, true gain 0.7%: called equivalent | at least 80% | 94.4% |
+  | question 2, true gain 2%: called equivalent | at most 5% | 4.5% |
+
+  The last has a standard error of 0.7 points, so it is at the limit, not clearly below it.
+- **The tested quantity enters as its remainder:** less what the comparator predicts of it by least squares on the
+  training sets. With the comparator's terms this spans the same models. Entered as it is, `log Zλ / n` is so
+  nearly a combination of them that ridge regression suppressed the rest. In a first check of 8 repeats, true
+  gains of 2% were estimated at 1.2% and 1.7%, and half the repeats in question 2 called them equivalent.
+- **What to expect.** A true gain of 1% in question 1 is supported in only 45% of repeats. A true gain of 2% in
+  question 2 is inconclusive in 55%. With no true gain the estimate averages −0.1%.
+- **Noise in these checks** is resampled, set by set, from what the first experiment's measures and `log Zλ`
+  left unexplained on its training sets. Sets differ widely in it, which costs power.
+
+Settings the protocol left open:
+
+- **Penalties:** regime terms share the penalty of their column. The tested quantity and the Bethe value share
+  that of the 11 measures.
+- **C₅:** the pairs enter as counts and logarithms. Unevenness is the squared coefficient of variation, over
+  vertices, of the number of cycles through each, for each length from 2 to 6.
+- **Occupancy and entropy** are sampled, with 8 runs of 2,000, at 50 vertices only.
+- **`log |det(I + λA)|`** is undefined where the matrix is singular. Such sets are left out of the analyses that
+  use it, and counted.
+- **Boosted trees:** depth 4, rate 0.05, at most 400 trees, the number tuned on training sets.
+- **100 vertices:** 400 training sets, as planned. The error rates above were not checked there.
