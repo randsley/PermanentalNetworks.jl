@@ -44,5 +44,7 @@ true
 
 * [Does pᵢᵢ predict who stays unmatched?](experiments/exchange.md): a test on synthetic
   exchange pools, with the protocol fixed in advance.
+* [Does log Zλ predict how far contagion persists?](experiments/contagion.md): a test on
+  synthetic networks, with the protocol fixed in advance.
 
 See [Theory](theory.md) for the identities behind each function.

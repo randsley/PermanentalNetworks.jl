@@ -30,7 +30,8 @@ The pools are synthetic (Saidman et al. 2006). Nothing here is a clinical result
 ## contagion
 
 Does `log Zλ / n` help predict how much of a network stays infected, beyond established
-measures? The protocol, fixed before any run, is `dev/plans/contagion-tests.md`. Not yet run.
+measures? The protocol, fixed before any run, is `dev/plans/contagion-tests.md`; the result
+is `docs/src/experiments/contagion.md`.
 
 ```
 julia --project=experiments -t auto experiments/contagion/test/runtests.jl     # known answers

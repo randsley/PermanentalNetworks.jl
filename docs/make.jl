@@ -22,6 +22,7 @@ makedocs(;
         ],
         "Experiments" => [
             "Unmatched pairs" => "experiments/exchange.md",
+            "Contagion" => "experiments/contagion.md",
         ],
         "Theory" => "theory.md",
         "API" => "api.md",
