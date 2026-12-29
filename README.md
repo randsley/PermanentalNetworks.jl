@@ -17,6 +17,31 @@ separate. The main application is exchange networks (kidney exchange, barter and
 credit rings). All numerical kernels come from
 [MatrixPermanents.jl](https://github.com/randsley/MatrixPermanents.jl).
 
+## Installation
+
+The package is not in the General registry yet. Install it from GitHub, with Julia 1.10 or
+later:
+
+```julia
+julia> using Pkg; Pkg.add(url = "https://github.com/randsley/PermanentalNetworks.jl")
+```
+
+## Example
+
+```julia
+julia> using PermanentalNetworks
+
+julia> A = [0 1 0; 1 0 1; 0 1 0];     # a path: Zλ = 1 + 2λ²
+
+julia> m = marginals(A; λ = 1);
+
+julia> exp(m.logZ) ≈ 3, occupancy(m) ≈ 4/3
+(true, true)
+```
+
+The [documentation](https://randsley.github.io/PermanentalNetworks.jl/dev/) has tutorials, the
+theory behind every function, and two experiments whose protocols were fixed in advance.
+
 ## Dependency on MatrixPermanents.jl
 
 The kernels this package needs (`logpermanent`, `permanent_minors`, `sinkhorn`,

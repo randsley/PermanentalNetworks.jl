@@ -210,9 +210,9 @@ end
 
 # B = I + λW: its loop hafnian sums over matchings (a loop of weight 1 = unmatched).
 function _lhaf_matrix(W::AbstractMatrix, λ::Real)
-    T = promote_type(eltype(W), typeof(λ), Int)
+    T = _scaled_eltype(W, λ)
     B = Matrix{T}(undef, size(W)...)
-    B .= λ .* W
+    B .= convert(T, λ) .* W
     for i in axes(B, 1)
         B[i, i] = one(T)
     end

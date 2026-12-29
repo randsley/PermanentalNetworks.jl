@@ -81,13 +81,13 @@ end
     @test_throws ArgumentError lambda_grid(zeros(3, 3))
     @test_throws ArgumentError lambda_grid(PATH3; n = 1)
 
-    c = calibrate_lambda(PATH3; occupancy = 1 / 3, tol = 1e-10)
+    c = calibrate_lambda(PATH3; occupancy_fraction = 1 / 3, tol = 1e-10)
     @test c.λ ≈ 1 / sqrt(2) rtol = 1e-8
-    @test c.occupancy ≈ 1 / 3 atol = 1e-10
+    @test c.occupancy_fraction ≈ 1 / 3 atol = 1e-10
     # The path covers at most 2 of 3 vertices.
-    @test_throws ArgumentError calibrate_lambda(PATH3; occupancy = 0.7)
-    @test_throws ArgumentError calibrate_lambda([0 1; 0 0]; occupancy = 0.5)
-    @test_throws ArgumentError calibrate_lambda(PATH3; occupancy = 1.5)
+    @test_throws ArgumentError calibrate_lambda(PATH3; occupancy_fraction = 0.7)
+    @test_throws ArgumentError calibrate_lambda([0 1; 0 0]; occupancy_fraction = 0.5)
+    @test_throws ArgumentError calibrate_lambda(PATH3; occupancy_fraction = 1.5)
 end
 
 @testset "validation" begin

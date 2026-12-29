@@ -2,8 +2,39 @@
 
 ## Unreleased
 
+### Changed after an audit of the API (29 December 2026)
+
+* **Renamed:** `entropy` is `configuration_entropy` (StatsBase.jl exports `entropy`);
+  `null_normalised` is `null_comparison`; `calibrate_lambda` takes and returns
+  `occupancy_fraction`, not `occupancy`; `CouplingResult` has `loglower`, `logupper` and
+  `logstderr`, not `lower`, `upper` and `stderr`.
+* **Unknown keywords are refused** by `marginals` and everything that passes keywords to it.
+  They were ignored. `coupling` takes its keywords explicitly, and `marginal_options` for
+  those of `marginals` alone; `nsamples` no longer reaches the marginals.
+* **No silent integer overflow:** `logpartition`, `marginals`, `matching_partition` and
+  `small_lambda_terms` go over to `BigInt` when integer entries would not fit.
+* **Small exact marginals** (below 10⁻⁶) are accurate relative to their own size. At large λ
+  some came out negative, and `vertex_deletion` then failed.
+* **Self-loops:** `occupancy` counts a vertex on its loop as not idle, so that it equals
+  `d log Zλ / d log λ` and `calibrate_lambda` bisects on a monotone function;
+  `configuration_entropy` tells idle from on-its-loop.
+* **Regime:** sampled marginals report the regime of the matrix, not always `:general`.
+* **Events:** `window_sensitivity` rows carry the events' `provenance`; a layer that no event
+  has is refused.
+* **Checks that could be bypassed:** the types `ExchangePool`, `LayeredNetwork` and
+  `ContactEvents` have only checking constructors; `null_comparison` with a fitted null
+  refuses weighted networks, another number of reciprocated pairs, `nsamples` and `seed`.
+* **Exchange:** `capped_ensemble` refuses pools with more than `maxncycles` cycles;
+  `clearing_comparison` takes `marginal_options`, for example a seed; `exchange_ensemble`,
+  `unmatched_probability` and `clearing_comparison` accept a matrix, and
+  `unmatched_probability` a `CappedResult`.
+
 ### New
 
+* **Contagion experiment (Phase 5).** On synthetic networks, `log Zλ / n` improves the
+  prediction of how much of a network stays infected in simulated SIS contagion, beyond 11
+  established measures (squared error 30.4 % lower, 95 % interval 27.5 to 33.3). Protocol,
+  code and data are in `dev/plans/contagion-tests.md` and `experiments/contagion`.
 * **Exchange experiment (Phase 5).** On synthetic pools, the uncapped `pᵢᵢ` improves the
   prediction of which pairs optimal clearing leaves unmatched, beyond local network
   structure (log loss 18.6 % lower, 95 % interval 16.8 to 20.5). Protocol, code and data
@@ -42,7 +73,7 @@
     explanation; `window_sensitivity(events, windows; λ, semantics)`.
   * `reciprocal_null(A; nsamples, seed)` → `ReciprocalNull`: the interacting directed
     configuration model of Boguñá & Serrano (arXiv:2412.15923), keeping expected
-    degrees and the number of reciprocated pairs; `null_normalised(f, A)` compares a
+    degrees and the number of reciprocated pairs; `null_comparison(f, A)` compares a
     statistic with it.
   * Graphs.jl extension: `logpartition`, `marginals` and `coupling` for
     `AbstractGraph`s with an explicit `weight(u, v)`.
@@ -76,7 +107,7 @@
     permanental minors at once (exact arithmetic for integer and rational inputs;
     Sinkhorn-balanced floating point otherwise, accurate for any λ), or the Bethe
     beliefs, marked approximate.
-  * Derived observables: `occupancy`, `vertex_deletion`, `edge_deletion`, `entropy`,
+  * Derived observables: `occupancy`, `vertex_deletion`, `edge_deletion`, `configuration_entropy`,
     `free_energy_density`.
   * λ handling: `lambda_grid`, `calibrate_lambda` (bisection in log λ on occupancy),
     `small_lambda_terms` (`c₂`, `c₃`).
@@ -110,7 +141,7 @@
   `maxwork`. It used `n` times the work of one permanent, which on sparse networks can be
   far too low: a 50-vertex network was computed "exactly" for over an hour per λ.
 * `calibrate_lambda` uses exact marginals by default (`method = :exact`), so the
-  bisection is monotone; it returns `(λ, occupancy, regime, mu)`.
+  bisection is monotone; it returns `(λ, occupancy_fraction, regime, mu)`.
 * `matching_partition` puts λ on each matched edge (dimer), as in the plan's formula
   `Σ λ^|M| ∏ w_e` and in Miao & Yin; `logpartition` puts it on each covered vertex.
 * Miao & Yin's mixing bound is for unweighted graphs at fixed activity; the Glauber
@@ -122,11 +153,11 @@
   fixed-point iteration: the plain fixed point needed over 10⁵ iterations near
   saturated degrees, Newton reaches machine precision in about ten steps.
 * `reciprocal_null` accepts only 0/1 matrices (no silent binarisation of weights);
-  `null_normalised` offers only this null, as the plan requires.
-* `coupling` takes `marginals` and `marginal_method`; `window_sensitivity` takes
+  `null_comparison` offers only this null, as the plan requires.
+* `coupling` takes `marginals`, `marginal_method` and `marginal_options`; `window_sensitivity` takes
   explicit windows `(t0, t1)` (for window lengths, pass windows from a common start)
   and needs `semantics`, as `snapshot` does.
 * The Graphs.jl methods refuse undirected graphs unless `both_directions = true`, and
   need `weight`; no weights are read from weighted graph types.
-* The plan's interim exact-only paths were not needed: MatrixPermanents.jl's kernels
-  (its plan's phases 1–5) are available on its `main` branch.
+* The plan's interim exact-only paths were not needed: MatrixPermanents.jl 0.2.1, in the
+  General registry, has all the kernels.

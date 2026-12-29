@@ -58,7 +58,10 @@ row ``i`` or column ``j``).
 (for ``k = i`` through ``M_{ij}``, for ``k ≠ i`` through ``D_{kj}``); likewise for
 columns. So ``P`` is unchanged by any positive row and column scaling. The code
 balances ``M`` by Sinkhorn scaling before computing the minors in floating point, which
-keeps the entries on one scale.
+keeps the entries on one scale. The minors still have absolute errors of a few units of
+rounding, too much for the smallest ``p_{ij}``; those are recomputed as
+``\exp(\log M_{ij} + \log D_{ij} - \log \operatorname{per}(M))`` within their strongly
+connected component, each logarithm being accurate by itself.
 
 ## Deletion scores
 
@@ -91,10 +94,12 @@ Write ``Z_λ = \sum_S λ^{|S|} w_S``. Then
 \frac{d^2 \log Z_λ}{d (\log λ)^2} = \operatorname{Var}|S| ≥ 0.
 ```
 
-With a zero diagonal, ``|S|`` is the number of non-idle vertices, so
-``E|S| = n - \operatorname{tr} P`` ([`occupancy`](@ref)), and it is non-decreasing in
-λ. [`calibrate_lambda`](@ref) bisects on this. (With self-loops, ``n - \operatorname{tr} P``
-counts the vertices on cycles of length at least 2, while ``E|S|`` also counts loops.)
+``|S|`` is the number of non-idle vertices. Vertex ``i`` is idle in a share ``1/M_{ii}``
+of the configurations in which it is fixed, so ``E|S| = \sum_i (1 - p_{ii}/M_{ii})``
+([`occupancy`](@ref)), which is ``n - \operatorname{tr} P`` with a zero diagonal. It is
+non-decreasing in λ, and [`calibrate_lambda`](@ref) bisects on this. (With self-loops,
+``n - \operatorname{tr} P`` would count only the vertices on cycles of length at least 2,
+which can fall as λ grows.)
 As ``λ → ∞`` the occupancy tends to the largest number of vertices that disjoint cycles
 can cover; as ``λ → 0`` it tends to 0.
 
@@ -136,6 +141,12 @@ The configuration distribution has probabilities
 
 with terms where ``M_{ij} = 0`` absent (they have ``p_{ij} = 0``).
 
+With self-loops a fixed point of ``σ`` stands for two states of the vertex: idle, with weight
+1, or on its loop, with weight ``λA_{ii}``. A configuration tells them apart, so its
+probability is the product of ``λA_{ij}`` over the edges and loops it uses, divided by
+``Z_λ``, and in the sum above the term ``p_{ii} \log M_{ii}`` becomes
+``p_{ii} (λA_{ii}/M_{ii}) \log(λA_{ii})`` ([`configuration_entropy`](@ref)).
+
 ## Regimes
 
 Mann's walk estimator (Mann 2026, arXiv:2611.33485) needs ``M`` to be
@@ -144,7 +155,9 @@ Mann's walk estimator (Mann 2026, arXiv:2611.33485) needs ``M`` to be
 For ``M = I + λA`` with zero diagonal and ``λ \max_u \sum_v A_{uv} < 1``, ``π`` is
 the identity and ``μ = 1 / (λ \max_u \sum_v A_{uv})``; using ``A^{\mathsf T}`` when that
 is better, ``μ = 1/(λ\, r(A))`` with ``r(A)`` the smaller of the largest row sum and the
-largest column sum. The walk is used when ``μ ≥ 1.25`` ([`regime`](@ref)).
+largest column sum. For larger λ, ``M`` can still be dominant with another ``π``, when one
+edge outweighs the rest of its row at every vertex: for a directed cycle and ``λ > 1``,
+``π`` is the cycle and ``μ = λ``. The walk is used when ``μ ≥ 1.25`` ([`regime`](@ref)).
 
 Elsewhere, the Bethe approximation (Vontobel 2013) gives a certified bracket on
 ``\log \operatorname{per}(M)`` (Gurvits' lower bound from Schrijver's inequality; above,
@@ -167,7 +180,7 @@ method. Each run has its own random stream, seeded from `seed` and the run's ind
 ## Matchings
 
 For a symmetric weight matrix ``W`` with zero diagonal, the monomer–dimer partition
-function is
+function (Heilmann & Lieb 1972) is
 
 ```math
 Z^{\text{mat}}_λ(W) = \sum_{\text{matchings } M} λ^{|M|} \prod_{e ∈ M} w_e
@@ -206,8 +219,8 @@ no such bound is proved here for weighted graphs.
 
 where the first stage is ``E_{t_1}[0^{|M|}] = P_{t_1}(M = ∅)``. The code takes
 ``t_1 λ \sum_e w_e ≤ 1`` (so ``P_{t_1}(∅) ≥ e^{-1}``, as ``Z(t_1) ≤ e^{t_1 λ \sum w}``)
-and then ratios ``t_{k-1}/t_k = 1 - 1/⌊n/2⌋`` (at most 1/2), so each expectation is at
-least about ``e^{-1}`` because ``|M| ≤ n/2``. Each stage's expectation is estimated by
+and then ratios ``t_{k-1}/t_k = \max(1 - 1/⌊n/2⌋, 1/2)``, so each expectation is at
+least 1/4, and about ``e^{-1}`` or more for large ``n``, because ``|M| ≤ n/2``. Each stage's expectation is estimated by
 independent chains (carried over from the previous stage), its standard error from the
 spread between chains, and the stages' relative errors are added in quadrature.
 
@@ -287,7 +300,8 @@ weight, so a null that does not keep reciprocity would mostly test reciprocity.
 
 ## Exchange pools
 
-In an exchange pool, vertex ``i`` is an incompatible patient–donor pair and
+In an exchange pool (Roth, Sönmez & Ünver 2004), vertex ``i`` is an incompatible
+patient–donor pair and
 ``A_{ij} > 0`` when the donor of ``i`` can give to the patient of ``j``. A configuration
 of the cycle-cover ensemble is then a set of disjoint exchange cycles, and ``p_{ii}`` is
 the probability that pair ``i`` is in none.
@@ -336,6 +350,8 @@ weights ``A_{ij}A_{ji}``.
   *SIAM J. Comput.* 54(4), FOCS19-81–101.
 * M. Boguñá, M. Á. Serrano (2024). Statistical mechanics of directed networks.
   arXiv:2412.15923.
-* M. Benedek et al. (2023). arXiv:2312.16653.
+* M. Benedek, P. Biró, G. Csáji, M. Johnson, D. Paulusma, X. Ye (2023). Computing balanced
+  solutions for large international kidney exchange schemes when cycle length is unbounded.
+  arXiv:2312.16653.
 * A. E. Roth, T. Sönmez, M. U. Ünver (2004). Kidney exchange. *Q. J. Econ.* 119(2),
   457–488.

@@ -13,7 +13,7 @@ end
 @testset "input checks" begin
     @test_throws "must be 0/1" reciprocal_null([0 2; 1 0])
     @test_throws "infinite fugacity" reciprocal_null([0 1 1; 1 0 0; 0 1 0])
-    @test_throws "not offered" null_normalised(sum, [0 1; 1 0]; null = :erdos_renyi)
+    @test_throws "not offered" null_comparison(sum, [0 1; 1 0]; null = :erdos_renyi)
 end
 
 @testset "fit matches the targets" begin
@@ -66,19 +66,19 @@ end
     @test a.samples == b.samples && a.samples != c.samples && a.seed == 5
 end
 
-@testset "null_normalised" begin
+@testset "null_comparison" begin
     A = rand_recip(Xoshiro(54), 12)
     f(B) = logpartition(B; λ = 0.3, method = :exact).logZ
-    r = null_normalised(f, A; nsamples = 200, seed = 9)
+    r = null_comparison(f, A; nsamples = 200, seed = 9)
     @test r.observed ≈ f(A)
     @test r.null_mean ≈ sum(r.values) / 200
     @test r.excess ≈ r.observed - r.null_mean
     @test r.excess_stderr ≈ r.null_std / sqrt(200)
     nl = reciprocal_null(A; nsamples = 200, seed = 9)
-    r2 = null_normalised(f, A; null = nl)
+    r2 = null_comparison(f, A; null = nl)
     @test r2.values == r.values
-    @test_throws "not fitted to A" null_normalised(f, A[1:11, 1:11]; null = nl)
-    @test_throws "finite real number" null_normalised(B -> "x", A; nsamples = 2, seed = 1)
+    @test_throws "not fitted to A" null_comparison(f, A[1:11, 1:11]; null = nl)
+    @test_throws "finite real number" null_comparison(B -> "x", A; nsamples = 2, seed = 1)
 end
 
 end

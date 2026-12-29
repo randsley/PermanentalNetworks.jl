@@ -120,7 +120,7 @@ which cover the same number of vertices, are equally likely.
 ## Larger networks
 
 Beyond exact computation, `coupling` estimates the whole network and each layer with
-separate seeds, then combines them. `lower` and `upper` are a certified bracket and
+separate seeds, then combines them. `loglower` and `logupper` are a certified bracket and
 `stderr` a sampling error, as in [Regimes and uncertainty](regimes.md). ``Φ_λ`` is a
 difference of estimates, so its relative error can be large when the coupling is weak.
 
@@ -129,5 +129,5 @@ difference of estimates, so its relative error can be large when the coupling is
 ``Φ_λ`` describes dependence within the cycle-cover ensemble. It is not a causal effect
 of one layer on another. To judge whether a value is large, compare it with a null model.
 [`reciprocal_null`](@ref) keeps each vertex's expected degrees and the number of
-reciprocated pairs in a single layer, and [`null_normalised`](@ref) compares a statistic
+reciprocated pairs in a single layer, and [`null_comparison`](@ref) compares a statistic
 with it.

@@ -5,8 +5,8 @@
 
 `n` values of λ spaced evenly in ``\\log λ`` from `lo` to `hi`. The default range is
 scaled by ``r(A)``, the smaller of the largest row sum and the largest column sum of
-`A`: below ``1/r(A)`` the walk estimator applies (``μ = 1/(λ r(A))``), and the default
-range spans two decades either side of it. `A` with no edges has no natural scale:
+`A`: the walk estimator applies up to ``0.8/r(A)`` (``μ = 1/(λ r(A)) ≥ 1.25``), and the
+default range spans two decades either side of ``1/r(A)``. `A` with no edges has no natural scale:
 give `lo` and `hi`.
 
 # Examples
@@ -35,20 +35,20 @@ function lambda_grid(A::AbstractMatrix; n::Integer = 25, lo::Union{Nothing, Real
 end
 
 """
-    calibrate_lambda(A; occupancy = 0.5, tol = 1e-3, method = :exact,
+    calibrate_lambda(A; occupancy_fraction = 0.5, tol = 1e-3, method = :exact,
                      selfloops = false, kwargs...) -> NamedTuple
 
-Find ``λ^*`` at which the expected number of non-idle vertices is `occupancy · n`
+Find ``λ^*`` at which the expected number of non-idle vertices is `occupancy_fraction · n`
 (``n`` vertices), by bisection in ``\\log λ``. This is valid because occupancy is
 non-decreasing in λ: ``d\\,E|S| / d \\log λ = \\operatorname{Var}|S| ≥ 0`` (see the
-Theory page). Stops when the occupancy fraction is within `tol` of the target.
+Theory page). Stops when the occupied fraction is within `tol` of the target.
 
-Returns `(λ = λ^*, occupancy, regime, mu)`, with the occupancy fraction reached and
+Returns `(λ = λ^*, occupancy_fraction, regime, mu)`, with the fraction reached and
 [`regime`](@ref) at ``λ^*``. The marginals are computed with `method` (and the other
 keywords, passed to [`marginals`](@ref)); the default `:exact` keeps the bisection
 monotone, which approximate marginals need not be.
 
-`occupancy` must lie in ``(0, ρ_{\\max})``, where ``ρ_{\\max}`` is the largest share of
+`occupancy_fraction` must lie in ``(0, ρ_{\\max})``, where ``ρ_{\\max}`` is the largest share of
 vertices that disjoint cycles can cover (the limit as ``λ → ∞``); a larger target throws
 an `ArgumentError` naming the share reached.
 
@@ -57,17 +57,19 @@ an `ArgumentError` naming the share reached.
 ```jldoctest
 julia> P3 = [0 1 0; 1 0 1; 0 1 0];   # path: occupancy 4λ²/(1 + 2λ²) of 3
 
-julia> c = calibrate_lambda(P3; occupancy = 1/3, tol = 1e-10);
+julia> c = calibrate_lambda(P3; occupancy_fraction = 1/3, tol = 1e-10);
 
 julia> round(c.λ; digits = 6)        # 4λ²/(1 + 2λ²) = 1, so λ = 1/√2
 0.707107
 ```
 """
-function calibrate_lambda(A::AbstractMatrix; occupancy::Real = 0.5, tol::Real = 1e-3,
+function calibrate_lambda(A::AbstractMatrix; occupancy_fraction::Real = 0.5, tol::Real = 1e-3,
                           method::Symbol = :exact, selfloops::Bool = false, kwargs...)
     validate_adjacency(A; selfloops)
     n = size(A, 1)
-    0 < occupancy < 1 || throw(ArgumentError("occupancy must lie strictly between 0 and 1; got $occupancy"))
+    target = occupancy_fraction
+    0 < target < 1 || throw(ArgumentError(
+        "occupancy_fraction must lie strictly between 0 and 1; got $target"))
     tol > 0 || throw(ArgumentError("tol must be positive; got $tol"))
     r = Float64(_radius(A))
     r > 0 || throw(ArgumentError("A has no edges, so no λ gives a positive occupancy"))
@@ -78,29 +80,29 @@ function calibrate_lambda(A::AbstractMatrix; occupancy::Real = 0.5, tol::Real = 
     end
     lo, hi = 0.01 / r, 100 / r
     flo = frac(lo)
-    while flo > occupancy
+    while flo > target
         lo /= 100
-        lo > floatmin(Float64) || throw(ArgumentError("occupancy $occupancy is reached for no λ > 0"))
+        lo > floatmin(Float64) || throw(ArgumentError("occupancy_fraction $target is reached for no λ > 0"))
         flo = frac(lo)
     end
     fhi = frac(hi)
     for _ in 1:8
-        fhi >= occupancy && break
+        fhi >= target && break
         hi *= 100
         fhi = frac(hi)
     end
-    fhi >= occupancy || throw(ArgumentError(
-        "occupancy $occupancy is above what disjoint cycles reach: $(round(fhi; digits = 6)) " *
+    fhi >= target || throw(ArgumentError(
+        "occupancy_fraction $target is above what disjoint cycles reach: $(round(fhi; digits = 6)) " *
         "of the vertices at λ = $hi"))
-    λ, f = abs(flo - occupancy) <= abs(fhi - occupancy) ? (lo, flo) : (hi, fhi)
-    while abs(f - occupancy) > tol && log(hi / lo) > 1e-14
+    λ, f = abs(flo - target) <= abs(fhi - target) ? (lo, flo) : (hi, fhi)
+    while abs(f - target) > tol && log(hi / lo) > 1e-14
         mid = sqrt(lo * hi)
         fm = frac(mid)
-        fm < occupancy ? (lo = mid) : (hi = mid)
+        fm < target ? (lo = mid) : (hi = mid)
         λ, f = mid, fm
     end
     reg, μ = regime(A; λ, selfloops)
-    return (; λ, occupancy = f, regime = reg, mu = μ)
+    return (; λ, occupancy_fraction = f, regime = reg, mu = μ)
 end
 
 """
@@ -115,7 +117,7 @@ diagonal:
 
 They are the coefficients of ``λ^2`` and ``λ^3`` in ``Z_λ`` itself (see
 [`partition_polynomial`](@ref)), since ``Z_λ`` has no linear term. Exact for exact
-element types.
+element types: integers too large for `Int` arithmetic are handled as `BigInt`.
 
 # Examples
 
@@ -128,7 +130,11 @@ julia> small_lambda_terms(A)
 """
 function small_lambda_terms(A::AbstractMatrix)
     validate_adjacency(A)
-    B = promote_type(eltype(A), Int).(A)   # Bool → Int, so that products count
+    T = promote_type(eltype(A), Int)       # Bool → Int, so that products count
+    if T <: Integer && T !== BigInt && (big(size(A, 1)) * maximum(A))^3 > typemax(T)
+        T = BigInt                         # 3 c₃ ≤ (n max A)³ might not fit
+    end
+    B = T.(A)
     c2 = _exact_half(sum(B .* transpose(B)))
     c3 = _div3(sum((B * B) .* transpose(B)))
     return (; c2, c3)

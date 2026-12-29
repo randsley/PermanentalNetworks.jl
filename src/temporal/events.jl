@@ -16,7 +16,8 @@ event is in it when its active time meets the window: ``t_k < t_1`` and
 ``t_k + d > t_0`` for ``d > 0``, ``t_0 ≤ t_k < t_1`` for ``d = 0``.
 
 `n` defaults to the largest vertex named. `provenance` is a `NamedTuple` kept with the
-events and passed on to every result derived from them; record there the source, the
+events and copied into every row of [`window_sensitivity`](@ref); a [`snapshot`](@ref) is a
+plain matrix, which cannot carry it. Record there the source, the
 codes, the period, the extraction date, the licence and the time unit. Self-contacts
 (`src[k] == dst[k]`), non-finite times, negative durations and non-positive weights
 throw an `ArgumentError`.
@@ -38,42 +39,42 @@ struct ContactEvents{T <: Real, W <: Real}
     weight::Vector{W}
     n::Int
     provenance::NamedTuple
-end
 
-function ContactEvents(src::AbstractVector{<:Integer}, dst::AbstractVector{<:Integer},
-                       t::AbstractVector{<:Real}; duration = nothing, layer = nothing,
-                       weight = nothing, n::Union{Nothing, Integer} = nothing,
-                       provenance::NamedTuple = (;))
-    K = length(src)
-    length(dst) == K && length(t) == K || throw(ArgumentError(
-        "src, dst and t must have the same length; got $K, $(length(dst)), $(length(t))"))
-    for (name, v) in (("duration", duration), ("layer", layer), ("weight", weight))
-        v === nothing || length(v) == K || throw(ArgumentError(
-            "$name must have one entry per event ($K); got $(length(v))"))
+    function ContactEvents(src::AbstractVector{<:Integer}, dst::AbstractVector{<:Integer},
+                           t::AbstractVector{<:Real}; duration = nothing, layer = nothing,
+                           weight = nothing, n::Union{Nothing, Integer} = nothing,
+                           provenance::NamedTuple = (;))
+        K = length(src)
+        length(dst) == K && length(t) == K || throw(ArgumentError(
+            "src, dst and t must have the same length; got $K, $(length(dst)), $(length(t))"))
+        for (name, v) in (("duration", duration), ("layer", layer), ("weight", weight))
+            v === nothing || length(v) == K || throw(ArgumentError(
+                "$name must have one entry per event ($K); got $(length(v))"))
+        end
+        if n === nothing
+            K > 0 || throw(ArgumentError("no events: give n, the number of vertices"))
+            n = max(maximum(src), maximum(dst))
+        end
+        n >= 1 || throw(ArgumentError("n must be at least 1; got $n"))
+        d = duration === nothing ? zeros(eltype(t), K) : duration
+        T = promote_type(eltype(t), eltype(d))
+        w = weight === nothing ? ones(Int, K) : weight
+        eltype(w) <: Real || throw(ArgumentError("weight must be real; got $(eltype(w))"))
+        for k in 1:K
+            (1 <= src[k] <= n && 1 <= dst[k] <= n) || throw(ArgumentError(
+                "event $k: $(src[k]) → $(dst[k]) names a vertex outside 1:$n"))
+            src[k] != dst[k] || throw(ArgumentError(
+                "event $k is a self-contact at vertex $(src[k]); snapshots have no self-loops"))
+            isfinite(t[k]) || throw(ArgumentError("event $k: time $(t[k]) is not finite"))
+            (isfinite(d[k]) && d[k] >= 0) || throw(ArgumentError(
+                "event $k: duration $(d[k]) must be finite and non-negative"))
+            (isfinite(w[k]) && w[k] > 0) || throw(ArgumentError(
+                "event $k: weight $(w[k]) must be finite and positive"))
+        end
+        lay = layer === nothing ? nothing : Vector{Int}(layer)
+        return new{T, eltype(w)}(Vector{Int}(src), Vector{Int}(dst), Vector{T}(t),
+                                   Vector{T}(d), lay, Vector(w), Int(n), provenance)
     end
-    if n === nothing
-        K > 0 || throw(ArgumentError("no events: give n, the number of vertices"))
-        n = max(maximum(src), maximum(dst))
-    end
-    n >= 1 || throw(ArgumentError("n must be at least 1; got $n"))
-    d = duration === nothing ? zeros(eltype(t), K) : duration
-    T = promote_type(eltype(t), eltype(d))
-    w = weight === nothing ? ones(Int, K) : weight
-    eltype(w) <: Real || throw(ArgumentError("weight must be real; got $(eltype(w))"))
-    for k in 1:K
-        (1 <= src[k] <= n && 1 <= dst[k] <= n) || throw(ArgumentError(
-            "event $k: $(src[k]) → $(dst[k]) names a vertex outside 1:$n"))
-        src[k] != dst[k] || throw(ArgumentError(
-            "event $k is a self-contact at vertex $(src[k]); snapshots have no self-loops"))
-        isfinite(t[k]) || throw(ArgumentError("event $k: time $(t[k]) is not finite"))
-        (isfinite(d[k]) && d[k] >= 0) || throw(ArgumentError(
-            "event $k: duration $(d[k]) must be finite and non-negative"))
-        (isfinite(w[k]) && w[k] > 0) || throw(ArgumentError(
-            "event $k: weight $(w[k]) must be finite and positive"))
-    end
-    lay = layer === nothing ? nothing : Vector{Int}(layer)
-    return ContactEvents{T, eltype(w)}(Vector{Int}(src), Vector{Int}(dst), Vector{T}(t),
-                                       Vector{T}(d), lay, Vector(w), Int(n), provenance)
 end
 
 Base.length(ev::ContactEvents) = length(ev.src)
@@ -121,6 +122,9 @@ function _event_mask(ev::ContactEvents, t0, t1, layer)
         throw(ArgumentError("the events have no layers; layer = $(repr(layer)) cannot apply"))
     end
     lay = ev.layer
+    lay === nothing || layer === :all || layer in lay || throw(ArgumentError(
+        "layer = $(repr(layer)) is not a layer of the events; they have layers " *
+        "$(join(sort(unique(lay)), ", ")) (or give :all)"))
     return [_in_window(ev.t[k], ev.duration[k], t0, t1) &&
             (lay === nothing || layer === :all || lay[k] == layer) for k in 1:length(ev)]
 end
@@ -142,8 +146,10 @@ relations that coexist:
 * `:sequential`: refused with an `ArgumentError` explaining that windowed cycles need
   not respect time order and pointing to time-respecting methods instead.
 
-If the events have layers, `layer` is required: a layer number, or `:all` to aggregate
-across layers.
+If the events have layers, `layer` is required: a layer number that occurs among the events,
+or `:all` to aggregate across layers.
+
+The result is a plain matrix, without the events' `provenance`: keep that beside it.
 
 # Examples
 
@@ -185,10 +191,11 @@ How ``\\log Z_λ`` and occupancy depend on the aggregation window. For each wind
 giving one row
 
 `(window, nevents, nedges, logZ, logstderr, occupancy, occupancy_fraction, method,
-regime, exact)`
+regime, exact, provenance)`
 
 where `nevents` counts the events in the window, `nedges` the distinct edges, and
-`occupancy` is the expected number of non-idle vertices (of `n`). For window lengths
+`occupancy` is the expected number of non-idle vertices (of `n`); `provenance` is that of the
+events. For window lengths
 from a common start, pass `[(t0, t0 + w) for w in widths]`.
 
 # Examples
@@ -215,7 +222,7 @@ function window_sensitivity(ev::ContactEvents, windows::AbstractVector; λ::Real
         (; window = (t0, t1), nevents = count(_event_mask(ev, t0, t1, layer)), nedges = nnz(A),
          logZ = m.logZ, logstderr = m.partition.logstderr, occupancy = occ,
          occupancy_fraction = occ / ev.n, method = m.method, regime = m.regime,
-         exact = m.exact)
+         exact = m.exact, ev.provenance)
     end
     return rows
 end

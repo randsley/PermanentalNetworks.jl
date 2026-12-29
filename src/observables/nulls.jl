@@ -79,17 +79,10 @@ true
 function reciprocal_null(A::AbstractMatrix; nsamples::Integer = 100,
                          seed::Union{Nothing, Integer} = nothing, tol::Real = 1e-8,
                          maxiter::Integer = 200)
-    validate_adjacency(A)
+    B = _binary_support(A)
     n = size(A, 1)
-    for j in 1:n, i in 1:n
-        a = A[i, j]
-        (iszero(a) || isone(a)) || throw(ArgumentError(
-            "A[$i, $j] = $a: reciprocal_null preserves binary degrees and reciprocity, so A " *
-            "must be 0/1; binarise it explicitly (for example A .> 0) if that is what you mean"))
-    end
     nsamples >= 1 || throw(ArgumentError("nsamples must be at least 1; got $nsamples"))
     tol > 0 || throw(ArgumentError("tol must be positive; got $tol"))
-    B = BitMatrix(A .!= 0)
     kout = vec(sum(B; dims = 2))
     kin = vec(sum(B; dims = 1))
     L = sum(B .& transpose(B)) ÷ 2
@@ -104,6 +97,19 @@ function reciprocal_null(A::AbstractMatrix; nsamples::Integer = 100,
     s64 = _resolve_seed(seed)
     samples = [_sample_reciprocal(x, y, K, _block_rng(s64, s)) for s in 1:nsamples]
     return ReciprocalNull(x, y, K, kout, kin, L, iters, res, samples, s64)
+end
+
+# The edges of a 0/1 adjacency matrix; anything else is refused, never binarised silently.
+function _binary_support(A::AbstractMatrix)
+    validate_adjacency(A)
+    n = size(A, 1)
+    for j in 1:n, i in 1:n
+        a = A[i, j]
+        (iszero(a) || isone(a)) || throw(ArgumentError(
+            "A[$i, $j] = $a: reciprocal_null preserves binary degrees and reciprocity, so A " *
+            "must be 0/1; binarise it explicitly (for example A .> 0) if that is what you mean"))
+    end
+    return BitMatrix(A .!= 0)
 end
 
 # Pair probabilities (one-way i → j, one-way j → i, reciprocated).
@@ -240,7 +246,7 @@ function _sample_reciprocal(x, y, K, rng)
 end
 
 """
-    null_normalised(f, A; null = :reciprocal, nsamples = 100, seed = nothing)
+    null_comparison(f, A; null = :reciprocal, nsamples = 100, seed = nothing)
         -> NamedTuple
 
 Compares a statistic `f` (a function of an adjacency matrix returning a real number) of
@@ -253,8 +259,8 @@ with `excess = observed - null_mean`, `null_std` the standard deviation of `f` a
 the null samples, `excess_stderr = null_std / √nsamples` the sampling error of
 `null_mean`, and `values` the statistic on each sample.
 
-`null` is `:reciprocal`, or a `ReciprocalNull` already fitted to `A` (its samples are
-reused). No null that ignores reciprocity is offered: at small λ, ``\\log Z_λ ≈ c_2
+`null` is `:reciprocal`, or a `ReciprocalNull` already fitted to `A`, whose samples are
+reused (so `nsamples` and `seed` are refused with it). No null that ignores reciprocity is offered: at small λ, ``\\log Z_λ ≈ c_2
 λ^2`` is dominated by reciprocated pairs (see [`small_lambda_terms`](@ref)), so such a
 null would mostly measure reciprocity. If `f` is itself random, its randomness adds to
 `null_std`.
@@ -264,22 +270,27 @@ null would mostly measure reciprocity. If `f` is itself random, its randomness a
 ```jldoctest
 julia> A = [0 1 1 0 0 0; 1 0 0 0 1 0; 0 0 0 1 1 0; 0 0 1 0 0 1; 0 0 0 0 0 1; 1 0 0 0 0 0];
 
-julia> r = null_normalised(B -> logpartition(B; λ = 0.5).logZ, A; nsamples = 500, seed = 1);
+julia> r = null_comparison(B -> logpartition(B; λ = 0.5).logZ, A; nsamples = 500, seed = 1);
 
 julia> r.observed ≈ logpartition(A; λ = 0.5).logZ, length(r.values)
 (true, 500)
 ```
 """
-function null_normalised(f, A::AbstractMatrix; null = :reciprocal, nsamples::Integer = 100,
+function null_comparison(f, A::AbstractMatrix; null = :reciprocal,
+                         nsamples::Union{Nothing, Integer} = nothing,
                          seed::Union{Nothing, Integer} = nothing)
     if null isa ReciprocalNull
-        B = A .!= 0
-        (vec(sum(B; dims = 2)) == null.kout && vec(sum(B; dims = 1)) == null.kin) ||
+        nsamples === nothing && seed === nothing || throw(ArgumentError(
+            "nsamples and seed have no effect on a ReciprocalNull that is already sampled: " *
+            "give them to reciprocal_null"))
+        B = _binary_support(A)
+        (vec(sum(B; dims = 2)) == null.kout && vec(sum(B; dims = 1)) == null.kin &&
+         sum(B .& transpose(B)) ÷ 2 == null.nreciprocated) ||
             throw(ArgumentError("the ReciprocalNull given was not fitted to A (its target " *
-                                "degrees differ from those of A)"))
+                                "degrees or reciprocated pairs differ from those of A)"))
         nl = null
     elseif null === :reciprocal
-        nl = reciprocal_null(A; nsamples, seed)
+        nl = reciprocal_null(A; nsamples = something(nsamples, 100), seed)
     else
         throw(ArgumentError("null = $(repr(null)) is not offered: only :reciprocal (or a " *
                             "fitted ReciprocalNull), since log Zλ at small λ is dominated " *

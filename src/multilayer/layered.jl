@@ -48,91 +48,91 @@ struct LayeredNetwork
     identity_policy::Symbol      # :none (no links), :forbid or :allow
     identity_weight::Float64     # NaN unless :allow
     offsets::Vector{Int}         # vertex i of layer l is offsets[l] + i
-end
 
-function LayeredNetwork(layers::AbstractVector{<:AbstractMatrix{<:Real}},
-                        cross::AbstractDict = Dict{Tuple{Int, Int}, Matrix{Int}}();
-                        identity_links = nothing, identity_policy = nothing,
-                        identity_weight = nothing)
-    k = length(layers)
-    k >= 1 || throw(ArgumentError("a LayeredNetwork needs at least one layer"))
-    for (l, A) in enumerate(layers)
-        try
-            validate_adjacency(A)
-        catch err
-            err isa ArgumentError || rethrow()
-            throw(ArgumentError("layer $l: $(err.msg)"))
-        end
-    end
-    sizes = [size(A, 1) for A in layers]
-    offsets = [0; cumsum(sizes)[1:(end - 1)]]
-    cd = Dict{Tuple{Int, Int}, AbstractMatrix{<:Real}}()
-    for (key, B) in cross
-        (key isa Tuple{Integer, Integer}) || throw(ArgumentError(
-            "cross keys must be pairs of layers (l, m); got $(repr(key))"))
-        l, m = Int(key[1]), Int(key[2])
-        (1 <= l <= k && 1 <= m <= k) || throw(ArgumentError(
-            "cross key ($l, $m): layers are numbered 1 to $k"))
-        l != m || throw(ArgumentError(
-            "cross key ($l, $l): edges inside a layer belong in layers[$l], not in cross"))
-        B isa AbstractMatrix{<:Real} || throw(ArgumentError(
-            "cross[($l, $m)] must be a real matrix; got $(typeof(B))"))
-        size(B) == (sizes[l], sizes[m]) || throw(ArgumentError(
-            "cross[($l, $m)] must be $(sizes[l])×$(sizes[m]) (layer $l to layer $m); " *
-            "got $(join(size(B), '×'))"))
-        Base.require_one_based_indexing(B)
-        for j in axes(B, 2), i in axes(B, 1)
-            b = B[i, j]
-            (isfinite(b) && b >= 0) || throw(ArgumentError(
-                "cross[($l, $m)][$i, $j] = $b: entries must be finite and non-negative"))
-        end
-        cd[(l, m)] = B
-    end
-    links = Pair{Tuple{Int, Int}, Tuple{Int, Int}}[]
-    policy, w = :none, NaN
-    if identity_links !== nothing && !isempty(identity_links)
-        identity_policy === nothing && throw(ArgumentError(
-            "identity_links given without identity_policy: say whether configurations may " *
-            "use them (:forbid or :allow with identity_weight)"))
-        identity_policy in (:forbid, :allow) || throw(ArgumentError(
-            "identity_policy must be :forbid or :allow; got $(repr(identity_policy))"))
-        policy = identity_policy
-        if policy === :allow
-            identity_weight isa Real && isfinite(identity_weight) && identity_weight > 0 ||
-                throw(ArgumentError("identity_policy = :allow needs identity_weight, a " *
-                                    "finite positive number; got $(repr(identity_weight))"))
-            w = Float64(identity_weight)
-        else
-            identity_weight === nothing || throw(ArgumentError(
-                "identity_weight is only used with identity_policy = :allow"))
-        end
-        for p in identity_links
-            (p isa Pair && p.first isa Tuple{Integer, Integer} &&
-             p.second isa Tuple{Integer, Integer}) || throw(ArgumentError(
-                "identity links are pairs (l, i) => (m, j); got $(repr(p))"))
-            (l, i), (m, j) = p.first, p.second
-            for (ll, ii) in ((l, i), (m, j))
-                1 <= ll <= k || throw(ArgumentError("identity link $(repr(p)): no layer $ll"))
-                1 <= ii <= sizes[ll] || throw(ArgumentError(
-                    "identity link $(repr(p)): layer $ll has no vertex $ii"))
+    function LayeredNetwork(layers::AbstractVector{<:AbstractMatrix{<:Real}},
+                            cross::AbstractDict = Dict{Tuple{Int, Int}, Matrix{Int}}();
+                            identity_links = nothing, identity_policy = nothing,
+                            identity_weight = nothing)
+        k = length(layers)
+        k >= 1 || throw(ArgumentError("a LayeredNetwork needs at least one layer"))
+        for (l, A) in enumerate(layers)
+            try
+                validate_adjacency(A)
+            catch err
+                err isa ArgumentError || rethrow()
+                throw(ArgumentError("layer $l: $(err.msg)"))
             end
+        end
+        sizes = [size(A, 1) for A in layers]
+        offsets = [0; cumsum(sizes)[1:(end - 1)]]
+        cd = Dict{Tuple{Int, Int}, AbstractMatrix{<:Real}}()
+        for (key, B) in cross
+            (key isa Tuple{Integer, Integer}) || throw(ArgumentError(
+                "cross keys must be pairs of layers (l, m); got $(repr(key))"))
+            l, m = Int(key[1]), Int(key[2])
+            (1 <= l <= k && 1 <= m <= k) || throw(ArgumentError(
+                "cross key ($l, $m): layers are numbered 1 to $k"))
             l != m || throw(ArgumentError(
-                "identity link $(repr(p)) joins two vertices of layer $l: identity links " *
-                "join copies of one actor in different layers"))
-            if policy === :allow
-                for (a, x, b, y) in ((l, i, m, j), (m, j, l, i))
-                    B = get(cd, (a, b), nothing)
-                    B !== nothing && !iszero(B[x, y]) && throw(ArgumentError(
-                        "identity link $(repr(p)): cross[($a, $b)][$x, $y] is already an " *
-                        "edge; an allowed identity link would add a second one"))
-                end
+                "cross key ($l, $l): edges inside a layer belong in layers[$l], not in cross"))
+            B isa AbstractMatrix{<:Real} || throw(ArgumentError(
+                "cross[($l, $m)] must be a real matrix; got $(typeof(B))"))
+            size(B) == (sizes[l], sizes[m]) || throw(ArgumentError(
+                "cross[($l, $m)] must be $(sizes[l])×$(sizes[m]) (layer $l to layer $m); " *
+                "got $(join(size(B), '×'))"))
+            Base.require_one_based_indexing(B)
+            for j in axes(B, 2), i in axes(B, 1)
+                b = B[i, j]
+                (isfinite(b) && b >= 0) || throw(ArgumentError(
+                    "cross[($l, $m)][$i, $j] = $b: entries must be finite and non-negative"))
             end
-            push!(links, (Int(l), Int(i)) => (Int(m), Int(j)))
+            cd[(l, m)] = B
         end
-    elseif identity_policy !== nothing || identity_weight !== nothing
-        throw(ArgumentError("identity_policy and identity_weight need identity_links"))
+        links = Pair{Tuple{Int, Int}, Tuple{Int, Int}}[]
+        policy, w = :none, NaN
+        if identity_links !== nothing && !isempty(identity_links)
+            identity_policy === nothing && throw(ArgumentError(
+                "identity_links given without identity_policy: say whether configurations may " *
+                "use them (:forbid or :allow with identity_weight)"))
+            identity_policy in (:forbid, :allow) || throw(ArgumentError(
+                "identity_policy must be :forbid or :allow; got $(repr(identity_policy))"))
+            policy = identity_policy
+            if policy === :allow
+                identity_weight isa Real && isfinite(identity_weight) && identity_weight > 0 ||
+                    throw(ArgumentError("identity_policy = :allow needs identity_weight, a " *
+                                        "finite positive number; got $(repr(identity_weight))"))
+                w = Float64(identity_weight)
+            else
+                identity_weight === nothing || throw(ArgumentError(
+                    "identity_weight is only used with identity_policy = :allow"))
+            end
+            for p in identity_links
+                (p isa Pair && p.first isa Tuple{Integer, Integer} &&
+                 p.second isa Tuple{Integer, Integer}) || throw(ArgumentError(
+                    "identity links are pairs (l, i) => (m, j); got $(repr(p))"))
+                (l, i), (m, j) = p.first, p.second
+                for (ll, ii) in ((l, i), (m, j))
+                    1 <= ll <= k || throw(ArgumentError("identity link $(repr(p)): no layer $ll"))
+                    1 <= ii <= sizes[ll] || throw(ArgumentError(
+                        "identity link $(repr(p)): layer $ll has no vertex $ii"))
+                end
+                l != m || throw(ArgumentError(
+                    "identity link $(repr(p)) joins two vertices of layer $l: identity links " *
+                    "join copies of one actor in different layers"))
+                if policy === :allow
+                    for (a, x, b, y) in ((l, i, m, j), (m, j, l, i))
+                        B = get(cd, (a, b), nothing)
+                        B !== nothing && !iszero(B[x, y]) && throw(ArgumentError(
+                            "identity link $(repr(p)): cross[($a, $b)][$x, $y] is already an " *
+                            "edge; an allowed identity link would add a second one"))
+                    end
+                end
+                push!(links, (Int(l), Int(i)) => (Int(m), Int(j)))
+            end
+        elseif identity_policy !== nothing || identity_weight !== nothing
+            throw(ArgumentError("identity_policy and identity_weight need identity_links"))
+        end
+        return new(Vector{AbstractMatrix{<:Real}}(layers), cd, links, policy, w, offsets)
     end
-    return LayeredNetwork(Vector{AbstractMatrix{<:Real}}(layers), cd, links, policy, w, offsets)
 end
 
 function Base.show(io::IO, L::LayeredNetwork)

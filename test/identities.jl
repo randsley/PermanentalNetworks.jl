@@ -65,7 +65,7 @@
                 p = Float64(w / Z)
                 H -= p * log(p)
             end
-            @test entropy(m) ≈ H atol = 1e-10
+            @test configuration_entropy(m) ≈ H atol = 1e-10
         end
     end
 

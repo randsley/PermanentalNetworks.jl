@@ -19,7 +19,7 @@ The result of [`marginals`](@ref). Fields:
   sampling error).
 * `ess`: for `:sis`, the effective sample size summed over the runs; `NaN` otherwise.
 * `M`: the matrix ``I + λA`` (its diagonal is needed by [`vertex_deletion`](@ref) and
-  its entries by [`entropy`](@ref)).
+  its entries by [`configuration_entropy`](@ref)).
 * `λ`: the value of λ.
 * `partition`: the [`PartitionResult`](@ref) that `logZ` comes from, with its bracket
   and errors.
@@ -46,7 +46,7 @@ end
 """
     marginals(A; λ, method = :auto, maxwork = 1e10, allow_random = true,
               nsamples = 10^4, nruns = 8, seed = nothing, proposal = :bp,
-              selfloops = false, kwargs...) -> MarginalResult
+              rtol = nothing, selfloops = false) -> MarginalResult
 
 The edge marginals of the cycle-cover ensemble of `A` at λ: the doubly stochastic
 matrix ``P`` with ``p_{ij} = M_{ij}\\operatorname{per}(M \\text{ without row } i,
@@ -57,8 +57,9 @@ probability that ``i`` is idle.
 * `:exact`: all permanental minors at once (MatrixPermanents.jl's `permanent_minors`,
   ``O(n^2 2^n)`` in the largest strongly connected part), in exact arithmetic for
   integer and rational inputs; for floating point, `M` is first balanced by Sinkhorn
-  scaling, which leaves ``P`` unchanged, cannot overflow, and keeps the minors
-  accurate when λ is large.
+  scaling, which leaves ``P`` unchanged and cannot overflow. Entries come out with an
+  absolute error near ``10^{-15}``; those below ``10^{-6}`` are then recomputed as ratios
+  of permanents, so that they are accurate relative to their own size, even at large λ.
 * `:sis`: self-normalised marginals from sequential importance sampling
   (`permanent_estimate(M; method = :sis, marginals = true)`), `nruns` independent runs
   of `nsamples` trajectories, each seeded from `seed`; `P` is their mean and `Pstderr`
@@ -72,10 +73,11 @@ probability that ``i`` is idle.
   strongly connected parts of sizes ``n_b``, is within `maxwork`, else `:sis` if
   `allow_random`, else `:bethe`. This can be far more than the work of the permanent
   alone, which also uses sparsity, so `P` can be sampled where `logpartition` is exact.
+  Recomputing small entries is not counted in it.
 
 For `:exact` and `:bethe`, `logZ` and its provenance come from [`logpartition`](@ref)
-(exact with `:exact`; `:auto` with the given keywords for `:bethe`), so it can be exact
-when `P` is approximate.
+(exact with `:exact`; `:auto` for `:bethe`, with the given keywords, including `rtol`,
+which nothing else uses), so it can be exact when `P` is approximate.
 
 # Examples
 
@@ -94,7 +96,7 @@ julia> m.P * 3                        # P = [2 1 0; 1 1 1; 0 1 2] / 3
 function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork::Real = 1e10,
                    allow_random::Bool = true, nsamples::Integer = 10^4, nruns::Integer = 8,
                    seed::Union{Nothing, Integer} = nothing, proposal::Symbol = :bp,
-                   selfloops::Bool = false, kwargs...)
+                   rtol::Union{Nothing, Real} = nothing, selfloops::Bool = false)
     validate_adjacency(A; selfloops)
     _check_lambda(λ)
     method in (:auto, :exact, :sis, :bethe) || throw(ArgumentError(
@@ -111,11 +113,12 @@ function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork:
     elseif method === :sis
         nruns >= 2 || throw(ArgumentError("nruns must be at least 2 for a standard error; got $nruns"))
         P, Pse, part, ess = _sis_marginals(Matrix{Float64}(Md), λ, nsamples, nruns, seed, proposal)
-        return MarginalResult(P, part.logZ, :sis, part.regime, false, Pse, ess, M, λ, part)
+        return MarginalResult(P, part.logZ, :sis, first(regime(A; λ, selfloops)), false, Pse, ess,
+                              M, λ, part)
     end
     b = bethe_permanent(Matrix{Float64}(Md))
-    part = logpartition(A; λ, method = :auto, maxwork, allow_random, seed, proposal, selfloops,
-                        kwargs...)
+    part = logpartition(A; λ, method = :auto, rtol, maxwork, allow_random, seed, proposal,
+                        selfloops)
     reg, _ = regime(A; λ, selfloops)
     return MarginalResult(copy(b.beliefs), part.logZ, :bethe, reg, false, nothing, NaN, M, λ, part)
 end
@@ -184,6 +187,30 @@ function _exact_marginals(M::Matrix{<:AbstractFloat})
         s = sum(view(P, i, :))
         for j in axes(P, 2)
             P[i, j] /= s
+        end
+    end
+    return _refine_small!(P, M)
+end
+
+# The minors are sums with cancellation, so an entry of P has an absolute error of a few
+# eps: worthless for an entry of that size, which can even come out negative. Each small
+# entry is recomputed as M_ij per(M without i, j) / per(M) from logarithms of permanents,
+# whose errors are relative. Within a strongly connected component every edge lies on a
+# cycle, so p_ij > 0; between components it is exactly 0.
+const _SMALL_MARGINAL = 1e-6
+
+function _refine_small!(P::Matrix{Float64}, M::Matrix{<:AbstractFloat})
+    comp = _scc(M)
+    for c in unique(comp)
+        v = findall(==(c), comp)
+        small = [(a, b) for b in eachindex(v), a in eachindex(v)
+                 if M[v[a], v[b]] > 0 && P[v[a], v[b]] < _SMALL_MARGINAL]
+        isempty(small) && continue
+        B = Matrix{Float64}(M[v, v])
+        l = _log_permanent(B)
+        for (a, b) in small
+            rows, cols = setdiff(eachindex(v), a), setdiff(eachindex(v), b)
+            P[v[a], v[b]] = exp(log(B[a, b]) + _log_permanent(B[rows, cols]) - l)
         end
     end
     return P

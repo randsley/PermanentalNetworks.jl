@@ -56,7 +56,7 @@ end
         ref = log(ref_Z(S, λ)) - sum(log(ref_Z(A, λ)) for A in L.layers)
         @test c.Phi ≈ ref atol = 1e-12
         @test c.Phi >= -1e-12
-        @test c.exact && c.lower == c.upper == c.Phi && c.stderr == 0
+        @test c.exact && c.loglower == c.logupper == c.Phi && c.logstderr == 0
     end
 end
 
@@ -118,14 +118,14 @@ end
     L = rand_layered(rng, [5, 5])
     c = coupling(L; λ = 1, method = :sis, nsamples = 2000, marginals = false, seed = 7)
     @test !c.exact
-    @test c.lower <= c.upper && c.lower >= 0
-    @test c.stderr ≈ sqrt(c.joint.logstderr^2 + sum(p.logstderr^2 for p in c.layers))
+    @test c.loglower <= c.logupper && c.loglower >= 0
+    @test c.logstderr ≈ sqrt(c.joint.logstderr^2 + sum(p.logstderr^2 for p in c.layers))
     seeds = [c.joint.seed; [p.seed for p in c.layers]]
     @test allunique(seeds)
     @test coupling(L; λ = 1, method = :sis, nsamples = 2000, marginals = false, seed = 7).Phi == c.Phi
     ex = coupling(L; λ = 1, method = :exact, marginals = false)
-    @test c.lower - 1e-9 <= ex.Phi <= c.upper + 1e-9
-    @test abs(c.Phi - ex.Phi) <= 6 * c.stderr + 1e-9
+    @test c.loglower - 1e-9 <= ex.Phi <= c.logupper + 1e-9
+    @test abs(c.Phi - ex.Phi) <= 6 * c.logstderr + 1e-9
 end
 
 end

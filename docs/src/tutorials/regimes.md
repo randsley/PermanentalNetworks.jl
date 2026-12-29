@@ -157,7 +157,7 @@ julia> q.exact, maximum(abs, q.P - P) < 0.03
 ```
 
 Everything derived from approximate marginals, such as [`vertex_deletion`](@ref) or
-[`entropy`](@ref), inherits their error. Check `m.exact` before reporting a derived score
+[`configuration_entropy`](@ref), inherits their error. Check `m.exact` before reporting a derived score
 as exact.
 
 ## What to report

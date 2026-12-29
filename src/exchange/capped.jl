@@ -24,7 +24,8 @@ function Base.show(io::IO, r::CappedResult)
 end
 
 """
-    capped_ensemble(pool; λ, maxcycle, maxpairs = 25, maxstates = 10^7) -> CappedResult
+    capped_ensemble(pool; λ, maxcycle, maxpairs = 25, maxstates = 10^7,
+                    maxncycles = 2 * 10^6) -> CappedResult
 
 The cycle-cover ensemble of `pool` (an [`ExchangePool`](@ref) or a compatibility
 matrix) with every cycle of at most `maxcycle` pairs:
@@ -44,8 +45,9 @@ of a cycle ``c ⊆ S``), memoised over subsets. Removing pair ``i`` keeps exactl
 packings that leave ``i`` unmatched, so ``p_{ii} = Z^{(L)}(V ∖ i) / Z^{(L)}(V)``, from
 the same memo.
 
-Pools of more than `maxpairs` pairs (at most 62), or more than `maxstates` subsets
-visited, throw an `ArgumentError`.
+Pools of more than `maxpairs` pairs (at most 62), with more than `maxncycles` cycles of
+length up to `maxcycle`, or with more than `maxstates` subsets visited, throw an
+`ArgumentError`.
 
 # Examples
 
@@ -62,7 +64,7 @@ julia> r.logZ ≈ log(2), r.unmatched ≈ [1, 0.5, 0.5]
 ```
 """
 function capped_ensemble(pool; λ::Real, maxcycle::Integer, maxpairs::Integer = 25,
-                         maxstates::Integer = 10^7)
+                         maxstates::Integer = 10^7, maxncycles::Integer = 2 * 10^6)
     A = pool isa ExchangePool ? pool.compat : validate_adjacency(pool)
     _check_lambda(λ)
     n = size(A, 1)
@@ -72,7 +74,7 @@ function capped_ensemble(pool; λ::Real, maxcycle::Integer, maxpairs::Integer = 
         "$maxpairs"))
     maxcycle >= 2 || throw(ArgumentError("maxcycle must be at least 2; got $maxcycle"))
     L = min(Int(maxcycle), n)
-    cyc = _simple_cycles(A, L)
+    cyc = _simple_cycles(A, L, maxncycles)
     if iszero(λ)
         return CappedResult(λ, L, 0.0, ones(n), length(cyc), 0)
     end
@@ -108,8 +110,11 @@ function capped_ensemble(pool; λ::Real, maxcycle::Integer, maxpairs::Integer = 
     return CappedResult(λ, L, lZ, p, length(cyc), length(memo))
 end
 
-# The simple directed cycles of length 2..L, each from its smallest vertex.
-function _simple_cycles(A::AbstractMatrix, L::Int)
+unmatched_probability(r::CappedResult) = copy(r.unmatched)
+
+# The simple directed cycles of length 2..L, each from its smallest vertex. Refused beyond
+# `limit`: a dense pool of 25 pairs has 5.8·10⁹ of length up to 8, more than memory holds.
+function _simple_cycles(A::AbstractMatrix, L::Int, limit::Integer)
     n = size(A, 1)
     succ = [[j for j in 1:n if j != i && !iszero(A[i, j])] for i in 1:n]
     out = Vector{Vector{Int}}()
@@ -119,7 +124,11 @@ function _simple_cycles(A::AbstractMatrix, L::Int)
         v = path[end]
         for w in succ[v]
             if w == s
-                length(path) >= 2 && push!(out, copy(path))
+                length(path) >= 2 || continue
+                length(out) < limit || throw(ArgumentError(
+                    "the pool has more than maxncycles = $limit cycles of at most $L pairs: " *
+                    "lower maxcycle, or raise maxncycles if memory allows"))
+                push!(out, copy(path))
             elseif w > s && !onpath[w] && length(path) < L
                 push!(path, w); onpath[w] = true
                 extend(s)

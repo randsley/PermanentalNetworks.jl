@@ -14,9 +14,10 @@ ExchangeClearing.maximum_clearings(pool::ExchangePool; kwargs...) =
     ExchangeClearing.maximum_clearings(pool.compat; kwargs...)
 
 function PermanentalNetworks.clearing_comparison(pool::ExchangePool; λ::Real, maxcycle,
-                                                 capped::Bool = false, kwargs...)
+                                                 capped::Bool = false,
+                                                 marginal_options::NamedTuple = (;), kwargs...)
     clearing = ExchangeClearing.optimal_clearing(pool.compat; maxcycle, kwargs...)
-    ensemble = exchange_ensemble(pool; λ)
+    ensemble = exchange_ensemble(pool; λ, marginal_options...)
     pu = unmatched_probability(ensemble)
     cap = nothing
     if capped
@@ -29,5 +30,8 @@ function PermanentalNetworks.clearing_comparison(pool::ExchangePool; λ::Real, m
              matched = clearing.matched[i]) for i in eachindex(pu)]
     return (; rows, clearing, ensemble, capped = cap)
 end
+
+PermanentalNetworks.clearing_comparison(compat::AbstractMatrix; kwargs...) =
+    PermanentalNetworks.clearing_comparison(ExchangePool(compat); kwargs...)
 
 end # module PermanentalNetworksExchangeClearingExt

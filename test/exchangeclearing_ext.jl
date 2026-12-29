@@ -24,6 +24,11 @@ let EC = Base.require(Base.PkgId(Base.UUID("98167824-c036-4a36-8f7d-650ae2956a16
         @test [r.unmatched_probability for r in cmp.rows] ≈ unmatched_probability(pool; λ = 1)
         @test [r.unmatched_probability_capped for r in cmp.rows] ≈
               capped_ensemble(pool; λ = 1, maxcycle = 3).unmatched
+        bymatrix = Base.invokelatest(clearing_comparison, A; λ = 1, maxcycle = 3)
+        @test [r.unmatched_probability for r in bymatrix.rows] == [r.unmatched_probability for r in cmp.rows]
+        sampled(s) = Base.invokelatest(clearing_comparison, pool; λ = 1, maxcycle = 3,
+                                       marginal_options = (; method = :sis, nsamples = 100, seed = s))
+        @test sampled(3).ensemble.P == sampled(3).ensemble.P && !sampled(3).ensemble.exact
         nocap = Base.invokelatest(clearing_comparison, pool; λ = 1, maxcycle = 3)
         @test nocap.capped === nothing && all(r -> isnan(r.unmatched_probability_capped), nocap.rows)
     end

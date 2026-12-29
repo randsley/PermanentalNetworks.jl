@@ -32,24 +32,24 @@ struct ExchangePool{T <: AbstractMatrix{<:Real}, I, A <: NamedTuple}
     compat::T
     pair_ids::I
     attributes::A
-end
 
-function ExchangePool(compat::AbstractMatrix; pair_ids = nothing, attributes::NamedTuple = (;),
-                      nondirected = nothing)
-    if nondirected !== nothing && !isempty(nondirected)
-        k = length(nondirected)
-        throw(ArgumentError("non-directed donors (chains) are out of scope: every exchange " *
-                            "here is a cycle among pairs; got $k non-directed donor$(k == 1 ? "" : "s")"))
+    function ExchangePool(compat::AbstractMatrix; pair_ids = nothing, attributes::NamedTuple = (;),
+                          nondirected = nothing)
+        if nondirected !== nothing && !isempty(nondirected)
+            k = length(nondirected)
+            throw(ArgumentError("non-directed donors (chains) are out of scope: every exchange " *
+                                "here is a cycle among pairs; got $k non-directed donor$(k == 1 ? "" : "s")"))
+        end
+        validate_adjacency(compat)
+        n = size(compat, 1)
+        ids = pair_ids === nothing ? (1:n) : pair_ids
+        length(ids) == n || throw(ArgumentError("pair_ids has $(length(ids)) entries for $n pairs"))
+        allunique(ids) || throw(ArgumentError("pair_ids must be unique"))
+        for (k, v) in pairs(attributes)
+            length(v) == n || throw(ArgumentError("attribute $k has $(length(v)) entries for $n pairs"))
+        end
+        return new{typeof(compat), typeof(ids), typeof(attributes)}(compat, ids, attributes)
     end
-    validate_adjacency(compat)
-    n = size(compat, 1)
-    ids = pair_ids === nothing ? (1:n) : pair_ids
-    length(ids) == n || throw(ArgumentError("pair_ids has $(length(ids)) entries for $n pairs"))
-    allunique(ids) || throw(ArgumentError("pair_ids must be unique"))
-    for (k, v) in pairs(attributes)
-        length(v) == n || throw(ArgumentError("attribute $k has $(length(v)) entries for $n pairs"))
-    end
-    return ExchangePool(compat, ids, attributes)
 end
 
 function Base.show(io::IO, p::ExchangePool)
@@ -60,8 +60,8 @@ end
 """
     exchange_ensemble(pool; λ, kwargs...) -> MarginalResult
 
-The cycle-cover ensemble of the pool at λ, with no cap on cycle length:
-[`marginals`](@ref) of `pool.compat` (keywords passed on), which carries ``\\log Z_λ``
+The cycle-cover ensemble of the pool (an [`ExchangePool`](@ref) or a compatibility matrix)
+at λ, with no cap on cycle length: [`marginals`](@ref) of its compatibilities (keywords passed on), which carries ``\\log Z_λ``
 and its provenance in `partition`. `P[i, i]` is the probability that pair `i` is
 unmatched ([`unmatched_probability`](@ref)); `P[i, j]` the probability that the donor of
 `i` gives to the patient of `j`.
@@ -74,15 +74,18 @@ true
 ```
 """
 exchange_ensemble(pool::ExchangePool; λ::Real, kwargs...) = marginals(pool.compat; λ, kwargs...)
+exchange_ensemble(compat::AbstractMatrix; kwargs...) = exchange_ensemble(ExchangePool(compat); kwargs...)
 
 """
     unmatched_probability(pool; λ, kwargs...) -> Vector{Float64}
     unmatched_probability(m::MarginalResult) -> Vector{Float64}
+    unmatched_probability(r::CappedResult) -> Vector{Float64}
 
 ``p_{ii}`` for each pair: the probability that pair `i` is in no exchange cycle in the
 uncapped ensemble at λ (the diagonal of [`exchange_ensemble`](@ref)'s `P`). Exact for
-exact marginals; approximate marginals carry their error (see `MarginalResult`). For a
-cap on cycle length use [`capped_ensemble`](@ref).
+exact marginals; approximate marginals carry their error (see `MarginalResult`). `pool` is an
+[`ExchangePool`](@ref) or a compatibility matrix. For a cap on cycle length, pass the result
+of [`capped_ensemble`](@ref).
 
 As ``λ → ∞`` with 0/1 compatibilities, ``p_{ii}`` tends to the share of
 maximum-cardinality (uncapped) clearings that leave `i` unmatched (see the Theory page).
@@ -92,12 +95,13 @@ julia> unmatched_probability(ExchangePool([0 1 0; 1 0 1; 0 1 0]); λ = 1) ≈ [2
 true
 ```
 """
-unmatched_probability(pool::ExchangePool; λ::Real, kwargs...) =
+unmatched_probability(pool::Union{ExchangePool, AbstractMatrix}; λ::Real, kwargs...) =
     unmatched_probability(exchange_ensemble(pool; λ, kwargs...))
 unmatched_probability(m::MarginalResult) = [m.P[i, i] for i in axes(m.P, 1)]
 
 """
-    clearing_comparison(pool; λ, maxcycle, capped = false, kwargs...) -> NamedTuple
+    clearing_comparison(pool; λ, maxcycle, capped = false, marginal_options = (;),
+                        kwargs...) -> NamedTuple
 
 Needs ExchangeClearing.jl (`using ExchangeClearing`): tabulates, per pair, the
 unmatched probability ``p_{ii}`` against whether the pair is matched in an optimal
@@ -106,7 +110,10 @@ clearing with cycles of at most `maxcycle` pairs
 one row `(pair, pair_id, unmatched_probability, unmatched_probability_capped, matched)`
 per pair, the `Clearing`, the uncapped [`exchange_ensemble`](@ref), and with
 `capped = true` the [`capped_ensemble`](@ref) at the same cap (else `nothing`, and the
-capped column is `NaN`). Keywords go to `optimal_clearing`.
+capped column is `NaN`). `pool` is an [`ExchangePool`](@ref) or a compatibility matrix.
+`marginal_options` holds keywords for the uncapped ensemble: in a pool too large for exact
+marginals, give a seed, `(seed = 1,)`, to make the sampled ``p_{ii}`` repeatable. The other
+keywords go to `optimal_clearing`.
 
 This compares two descriptions of the pool; ``p_{ii}`` is not a clinical priority.
 
@@ -130,5 +137,5 @@ true
 """
 function clearing_comparison(pool; kwargs...)
     throw(ArgumentError("clearing_comparison needs ExchangeClearing.jl: run `using " *
-                        "ExchangeClearing` (and pass an ExchangePool; got $(typeof(pool)))"))
+                        "ExchangeClearing` (and pass an ExchangePool or a matrix; got $(typeof(pool)))"))
 end

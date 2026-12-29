@@ -11,9 +11,9 @@ The result of [`coupling`](@ref). Fields:
   cross-layer edge lies on a cycle (so ``Φ_λ = 0`` without computing anything), else
   the method of the whole network's estimate, or `:mixed`.
 * `exact::Bool`: whether `Phi` is exact (up to floating-point rounding).
-* `lower`, `upper`: a certified bracket on ``Φ_λ``, combined by interval arithmetic from
+* `loglower`, `logupper`: a certified bracket on ``Φ_λ``, combined by interval arithmetic from
   the brackets of the parts, and never below 0 (``Φ_λ ≥ 0`` always).
-* `stderr`: the standard error of `Phi` from sampling: the root sum of squares of the
+* `logstderr`: the standard error of `Phi` from sampling: the root sum of squares of the
   parts' standard errors, which are independent because every part is sampled with its
   own seed; `0.0` if exact, `NaN` if any part is a Bethe approximation. It is never
   merged with the bracket.
@@ -31,9 +31,9 @@ struct CouplingResult{L <: Real}
     Phi::Float64
     method::Symbol
     exact::Bool
-    lower::Float64
-    upper::Float64
-    stderr::Float64
+    loglower::Float64
+    logupper::Float64
+    logstderr::Float64
     joint::Union{Nothing, PartitionResult{L}}
     layers::Vector{PartitionResult{L}}
     cross_marginals::Union{Nothing, Dict{Tuple{Int, Int}, Matrix{Float64}}}
@@ -43,14 +43,16 @@ end
 
 function Base.show(io::IO, c::CouplingResult)
     print(io, "CouplingResult(λ = ", c.λ, ", Phi = ", c.Phi, ", method = :", c.method)
-    c.exact || print(io, ", bracket = [", c.lower, ", ", c.upper, "]")
-    c.exact || isnan(c.stderr) || print(io, ", stderr = ", c.stderr)
+    c.exact || print(io, ", bracket = [", c.loglower, ", ", c.logupper, "]")
+    c.exact || isnan(c.logstderr) || print(io, ", logstderr = ", c.logstderr)
     print(io, ")")
 end
 
 """
     coupling(L::LayeredNetwork; λ, method = :auto, marginals = true,
-             marginal_method = :auto, seed = nothing, kwargs...) -> CouplingResult
+             marginal_method = :auto, marginal_options = (;), maxwork = 1e10,
+             allow_random = true, proposal = :bp, seed = nothing, rtol = nothing,
+             nsamples = nothing) -> CouplingResult
 
 How much the layers of `L` depend on each other through cycles that cross layers:
 
@@ -70,10 +72,12 @@ so ``e^{Φ_λ} = 1/\\Pr(\\text{no cross-layer edge is used})`` and:
 * ``∂Φ_λ / ∂ \\log 𝒜_e = p_e`` for a cross-layer edge ``e``, its marginal in the whole
   network (the layers' partition functions do not depend on it).
 
-The whole network and each layer are computed by [`logpartition`](@ref) with `method`
-and the other keywords, each with its own seed derived from `seed`, so their errors are
-independent. With `marginals = true`, the cross-layer marginals come from
-[`marginals`](@ref) on the whole network with `marginal_method` (its own derived seed).
+The whole network and each layer are computed by [`logpartition`](@ref) with `method`,
+`rtol`, `nsamples`, `maxwork`, `allow_random` and `proposal`, each with its own seed derived
+from `seed`, so their errors are independent. With `marginals = true`, the cross-layer
+marginals come from [`marginals`](@ref) on the whole network with `marginal_method`, the same
+`maxwork`, `allow_random` and `proposal`, and its own derived seed. `marginal_options` holds
+further keywords for `marginals` alone, for example `(nsamples = 10^5, nruns = 16)`.
 
 This measures dependence in the cycle-cover ensemble; it is not a causal effect of one
 layer on another.
@@ -97,8 +101,11 @@ julia> c.Phi ≈ log(5 / 4), c.cross_marginals[(1, 2)] ≈ [0.2 0; 0 0]
 ```
 """
 function coupling(L::LayeredNetwork; λ::Real, method::Symbol = :auto, marginals::Bool = true,
-                  marginal_method::Symbol = :auto, seed::Union{Nothing, Integer} = nothing,
-                  kwargs...)
+                  marginal_method::Symbol = :auto, marginal_options::NamedTuple = (;),
+                  maxwork::Real = 1e10, allow_random::Bool = true, proposal::Symbol = :bp,
+                  seed::Union{Nothing, Integer} = nothing,
+                  rtol::Union{Nothing, Real} = nothing,
+                  nsamples::Union{Nothing, Integer} = nothing)
     _check_lambda(λ)
     S = supra_adjacency(L)
     k = length(L.layers)
@@ -106,8 +113,9 @@ function coupling(L::LayeredNetwork; λ::Real, method::Symbol = :auto, marginals
     s64 = method === :exact && (!marginals || marginal_method === :exact) ? nothing :
           _resolve_seed(seed)
     partseed(b) = s64 === nothing ? nothing : _block_seed(s64, b)
-    layers = [logpartition(A; λ, method, seed = partseed(l), kwargs...)
-              for (l, A) in enumerate(L.layers)]
+    part(A, b) = logpartition(A; λ, method, seed = partseed(b), rtol, nsamples, maxwork,
+                              allow_random, proposal)
+    layers = [part(A, l) for (l, A) in enumerate(L.layers)]
     llo = sum(p.loglower for p in layers)
     lhi = sum(p.logupper for p in layers)
     lz = sum(p.logZ for p in layers)
@@ -120,7 +128,7 @@ function coupling(L::LayeredNetwork; λ::Real, method::Symbol = :auto, marginals
         return CouplingResult(λ, 0.0, :structural, true, 0.0, 0.0, 0.0, nothing, layers,
                               cm, nothing, s64)
     end
-    joint = logpartition(S; λ, method, seed = partseed(0), kwargs...)
+    joint = part(S, 0)
     Phi = joint.logZ - lz
     lower = max(0.0, joint.loglower - lhi)
     upper = max(0.0, joint.logupper - llo)
@@ -133,7 +141,8 @@ function coupling(L::LayeredNetwork; λ::Real, method::Symbol = :auto, marginals
     m, cm = nothing, nothing
     if marginals
         m = PermanentalNetworks.marginals(S; λ, method = marginal_method,
-                                          seed = partseed(k + 1), kwargs...)
+                                          seed = partseed(k + 1), maxwork, allow_random,
+                                          proposal, marginal_options...)
         cm = Dict{Tuple{Int, Int}, Matrix{Float64}}(
             (l, mm) => m.P[_layer_range(L, l), _layer_range(L, mm)]
             for (l, mm) in _cross_blocks(L, S))

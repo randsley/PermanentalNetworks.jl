@@ -20,11 +20,11 @@ export validate_adjacency
 export logpartition, PartitionResult, regime
 export lambda_grid, calibrate_lambda, small_lambda_terms, partition_polynomial
 export marginals, MarginalResult
-export occupancy, vertex_deletion, edge_deletion, entropy, free_energy_density
+export occupancy, vertex_deletion, edge_deletion, configuration_entropy, free_energy_density
 export matching_partition, MatchingResult, validate_symmetric
 export LayeredNetwork, supra_adjacency, supra_index, coupling, CouplingResult
 export ContactEvents, snapshot, window_sensitivity
-export reciprocal_null, ReciprocalNull, null_normalised
+export reciprocal_null, ReciprocalNull, null_comparison
 export ExchangePool, exchange_ensemble, unmatched_probability, capped_ensemble, CappedResult
 export relaxation_gap, clearing_comparison
 

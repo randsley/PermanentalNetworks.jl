@@ -73,17 +73,27 @@ end
 
 # r(A) = min(largest row sum, largest column sum). For a zero diagonal, the dominance
 # factor of I + λA is μ = 1/(λ r(A)) (theory.md, "Regimes").
-_radius(A::AbstractMatrix) = min(maximum(sum(A; dims = 2)), maximum(sum(A; dims = 1)))
+# Summed in floating point, so that large integer weights cannot wrap around.
+_radius(A::AbstractMatrix) = min(maximum(sum(float, A; dims = 2)), maximum(sum(float, A; dims = 1)))
 
-# M = I + λA, sparse if A is sparse; element type wide enough for both (Bool → Int).
-function _build_M(A::AbstractMatrix{<:Real}, λ::Real)
+# The element type of 1 + λA: wide enough for both (Bool → Int), and BigInt when an entry
+# would not fit in a machine integer, which would otherwise wrap around silently.
+function _scaled_eltype(A::AbstractMatrix{<:Real}, λ::Real)
     T = promote_type(eltype(A), typeof(λ), Int)
+    (T <: Integer && T !== BigInt) || return T
+    return big(maximum(A)) * big(λ) + 1 <= typemax(T) ? T : BigInt
+end
+
+# M = I + λA, sparse if A is sparse.
+function _build_M(A::AbstractMatrix{<:Real}, λ::Real)
+    T = _scaled_eltype(A, λ)
+    l = convert(T, λ)
     n = size(A, 1)
     if A isa AbstractSparseMatrix
-        return convert(SparseMatrixCSC{T, Int}, λ .* A) + SparseMatrixCSC{T, Int}(I, n, n)
+        return convert(SparseMatrixCSC{T, Int}, l .* A) + SparseMatrixCSC{T, Int}(I, n, n)
     end
     M = Matrix{T}(undef, n, n)
-    M .= λ .* A
+    M .= l .* A
     @inbounds for i in 1:n
         M[i, i] += one(T)
     end

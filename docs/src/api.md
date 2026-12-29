@@ -35,7 +35,7 @@ MarginalResult
 occupancy
 vertex_deletion
 edge_deletion
-entropy
+configuration_entropy
 free_energy_density
 ```
 
@@ -70,7 +70,7 @@ window_sensitivity
 ```@docs
 reciprocal_null
 ReciprocalNull
-null_normalised
+null_comparison
 ```
 
 ## Exchange pools

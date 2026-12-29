@@ -77,7 +77,7 @@ Other observables follow from `P` without further permanents:
 julia> occupancy(m) ≈ 5/3                 # expected number of covered vertices
 true
 
-julia> exp(entropy(m)) ≈ 3                # effective number of configurations
+julia> exp(configuration_entropy(m)) ≈ 3  # effective number of configurations
 true
 
 julia> vertex_deletion(m)[3] ≈ log(3)     # deleting firm 3 leaves only "no cycle"
@@ -113,9 +113,9 @@ Three common choices:
   ``\log Z_λ = c_2 λ^2 + c_3 λ^3 + O(λ^4)``: reciprocated weight and directed triangles.
 
 ```jldoctest start
-julia> c = calibrate_lambda(A; occupancy = 0.4);
+julia> c = calibrate_lambda(A; occupancy_fraction = 0.4);
 
-julia> isapprox(c.occupancy, 0.4; atol = 1e-3)
+julia> isapprox(c.occupancy_fraction, 0.4; atol = 1e-3)
 true
 
 julia> small_lambda_terms(A)
@@ -123,7 +123,7 @@ julia> small_lambda_terms(A)
 ```
 
 A target the network cannot reach is refused. Here disjoint cycles cover at most three
-of the five firms, so `calibrate_lambda(A; occupancy = 0.7)` throws an `ArgumentError`
+of the five firms, so `calibrate_lambda(A; occupancy_fraction = 0.7)` throws an `ArgumentError`
 that says so.
 
 ## Your own data

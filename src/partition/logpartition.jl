@@ -74,8 +74,8 @@ All computation is done by MatrixPermanents.jl's `permanent_estimate` on
 * `:exact`: exactly, then the logarithm (exponential time in the size of the largest
   strongly connected part).
 * `:walk`: Mann's walk estimator, when `M` is permutationally dominant with factor
-  ``μ ≥ 1.25``; for a zero diagonal ``μ = 1/(λ r(A))`` with ``r(A)`` the smaller of
-  the largest row and column sums (see [`regime`](@ref)). `rtol` sets the sample count
+  ``μ ≥ 1.25``; for a zero diagonal and ``λ r(A) < 1``, ``μ = 1/(λ r(A))`` with ``r(A)``
+  the smaller of the largest row and column sums (see [`regime`](@ref)). `rtol` sets the sample count
   for a relative error bound; otherwise `nsamples` (default ``10^6``).
 * `:sis`: sequential importance sampling, unbiased, with a certified bracket.
   `proposal = :bp` (belief-propagation proposals, the default here) has a far larger
@@ -118,9 +118,8 @@ function logpartition(A::AbstractMatrix; λ::Real, method::Symbol = :auto,
         "unknown method :$method; use one of $(join(map(m -> ":$m", _PARTITION_METHODS), ", "))"))
     M = _dense(_build_M(A, λ))
     if method === :exact
-        l, _ = logpermanent(M)
-        return PartitionResult(λ, Float64(l), :exact, :exact, NaN, Float64(l), Float64(l), 0.0,
-                               0, nothing, :ok, nothing)
+        l = _log_permanent(M)
+        return PartitionResult(λ, l, :exact, :exact, NaN, l, l, 0.0, 0, nothing, :ok, nothing)
     end
     e = if method === :auto
         permanent_estimate(M; method = :auto, rtol, nsamples, maxwork, allow_random, seed,
@@ -132,8 +131,24 @@ function logpartition(A::AbstractMatrix; λ::Real, method::Symbol = :auto,
     else
         permanent_estimate(M; method = :bethe)
     end
+    if e.method === :exact && _needs_balance(M)
+        l = _log_permanent(M)
+        return PartitionResult(λ, l, :exact, e.regime, e.mu, l, l, 0.0, e.nsamples, e.seed,
+                               e.status, e.blocks)
+    end
     return PartitionResult(λ, e.logvalue, e.method, e.regime, e.mu, e.loglower, e.logupper,
                            e.logstderr, e.nsamples, e.seed, e.status, e.blocks)
+end
+
+# log per(M) for a non-negative M with a positive permanent. In machine floating point the
+# error grows like eps times the largest entry, so a matrix with large entries is balanced
+# first: per(M) = per(S) exp(-Σ log r - Σ log c) for the Sinkhorn scaling S = r M c.
+_needs_balance(M::AbstractMatrix) = eltype(M) <: Base.IEEEFloat && maximum(M) > 1e3
+
+function _log_permanent(M::Matrix)
+    _needs_balance(M) || return Float64(first(logpermanent(M)))
+    s = MatrixPermanents.sinkhorn(M)
+    return Float64(first(logpermanent(Matrix{Float64}(s.S)))) - sum(s.logr) - sum(s.logc)
 end
 
 """
@@ -141,8 +156,10 @@ end
 
 Whether ``M = I + λA`` is permutationally dominant enough for Mann's walk estimator:
 `(:dominant, μ)` when its dominance factor ``μ ≥ 1.25``, else `(:general, μ)`. Nothing
-else is computed. For a zero diagonal, ``μ = 1/(λ r(A))`` with ``r(A)`` the smaller of
-the largest row sum and the largest column sum (`Inf` for ``λ = 0`` or no edges).
+else is computed. For a zero diagonal and ``λ r(A) < 1``, ``μ = 1/(λ r(A))`` with ``r(A)``
+the smaller of the largest row sum and the largest column sum (`Inf` for ``λ = 0`` or no
+edges). For larger λ the diagonal no longer dominates, but `M` can still be dominant if one
+edge outweighs the rest of its row at every vertex, as on a directed cycle.
 Whether a result is exact is decided by the work estimate in [`logpartition`](@ref),
 so `regime` reports only the dominance side. This is for the whole matrix; `:auto`
 decides per strongly connected block, so it can find a block dominant when the whole
@@ -158,6 +175,9 @@ julia> regime(C; λ = 0.5)
 
 julia> regime(C; λ = 0.9)
 (:general, 1.1111111111111112)
+
+julia> regime(C; λ = 10)             # the cycle itself now dominates
+(:dominant, 10.0)
 ```
 """
 function regime(A::AbstractMatrix; λ::Real, selfloops::Bool = false)
