@@ -26,3 +26,21 @@ An interrupted main run goes on with `generate.jl main <date>-main`. After a cha
 it does so only if the new code reproduces saved pools exactly.
 
 The pools are synthetic (Saidman et al. 2006). Nothing here is a clinical result.
+
+## contagion
+
+Does `log Zλ / n` help predict how much of a network stays infected, beyond established
+measures? The protocol, fixed before any run, is `dev/plans/contagion-tests.md`. Not yet run.
+
+```
+julia --project=experiments -t auto experiments/contagion/test/runtests.jl     # known answers
+julia --project=experiments -t auto experiments/contagion/planted.jl bank      # 25 minutes, once
+julia --project=experiments -t auto experiments/contagion/planted.jl check     # what the design can detect
+```
+
+| File | Contents |
+|:--|:--|
+| `networks.jl` | the four families, matched sets, the 11 measures, `log Zλ / n` |
+| `sis.jl` | exact simulation of SIS, and the exact answer for tiny networks |
+| `analysis.jl` | set-centred ridge regression and the decision rule |
+| `planted.jl` | recovery of known effects |

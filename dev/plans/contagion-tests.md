@@ -59,3 +59,35 @@ recorded as dated amendments at the end, never by editing the text above them.*
 4. Repeat the planted effects with the measured noise, and estimate the full workload.
 5. Main run in two stages: every κ on training sets, then only the chosen κ on test sets. It saves as it goes and can resume.
 6. Publish the result as a docs page, whatever it shows. It covers simulated contagion on synthetic networks, with no claim about real epidemics or beliefs.
+
+## Amendments
+
+### 29 December 2026, before the pilot: more sets, and settings the protocol left open
+
+No contagion had been simulated on any network of the experiment.
+
+- **More sets.** With 200 training and 400 test sets, a planted gain of 2% had its interval
+  above 0 in 74% of repeats, below the 80% required above. The main run therefore uses **400
+  training and 800 test sets** (6,000 networks), which gives 95%. A gain of 1% is then found in
+  74% of repeats and one of 0.5% in 42%, so the experiment cannot rule out gains under 1%.
+- **Reading "worse".** With no true gain, the estimate averages −0.1% and its interval lies
+  wholly below 0 in 17% of repeats, because a useless predictor adds fitting error. A small
+  negative result is therefore to be read as "no gain found", not as evidence of harm.
+- **Networks.** Each direction of a pair is present with probability p = min(0.8, c W), with c
+  set to give the wanted mean degree, and both directions with probability r p + (1 − r) p².
+  The 0 to 0.6 above is r, the reciprocity on top of chance. W is 1 (even); a product of
+  weights u^−0.45 with u uniform (heavy-tailed); 80% of edges inside 5 blocks (communities);
+  90% to near neighbours on a ring (small worlds).
+- **Measures.** Clustering is the global coefficient of the undirected support. Community
+  assortativity is Newman's coefficient over communities found in the network itself, by
+  repeated bisection with the leading eigenvector of the modularity matrix: the null draws have
+  no planted communities to refer to.
+- **`log Zλ`:** exact when the work estimate is within 10¹⁰, else sampled with 10,000 samples.
+- **Fitting:** ridge penalties from 10⁻⁶ to 10 in powers of ten; 10 folds; 10,000 bootstrap
+  resamples. Products for the nonlinear comparator are formed from centred predictors and
+  centred again. Permutations shuffle `log Zλ` in training and test sets.
+- **Planted effects.** The gain planted is in the part of `log Zλ / n` that B₂ does not explain
+  linearly, at a κ drawn at random. They use 600 sets of their own, repeated where the design
+  has more, with new simulated outcomes each time.
+- **Seeds:** size × 10⁶ + offset + k, with offset 0 for training, 100,000 for test, 200,000 for
+  pilot and 300,000 for planted sets. All settings are in `experiments/contagion/settings.jl`.
