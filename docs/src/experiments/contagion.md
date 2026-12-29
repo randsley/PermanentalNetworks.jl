@@ -98,6 +98,14 @@ below 0.003 % for ``\log Z_λ / n``.
 
 ## Limits
 
+* The result is about differences *within* matched sets: which of several networks, alike in
+  degrees and reciprocity, keeps more vertices infected. It doesn't show how well
+  ``\log Z_λ / n`` predicts the prevalence itself on arbitrary networks.
+* ``\log Z_λ / n`` is scaled to each base network through λ, and the 11 measures are not. A
+  later, exploratory look at the training sets
+  ([`explore_mechanism.jl`](https://github.com/randsley/PermanentalNetworks.jl/blob/main/experiments/contagion/explore_mechanism.jl))
+  suggests that this accounts for about a third of the gain: it fell from 28.5 % to 18.9 % once
+  the measures could interact with λ and the infection rate.
 * The comparator counts cycles of 2 and 3 only. The experiment doesn't show that
   ``\log Z_λ`` does better than counts of longer cycles or closed walks, or than other
   network-wide measures.

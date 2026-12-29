@@ -52,3 +52,7 @@ julia --project=experiments -t auto experiments/contagion/analyse.jl experiments
 | `report.jl` | the protocol's comparisons |
 
 An interrupted main run goes on with `generate.jl <date>-main`.
+
+`explore_mechanism.jl` is exploratory: which cycle, spectral and approximate quantities absorb
+the gain, on the training sets only. It informed the protocol of the next experiment,
+`dev/plans/contagion-mechanism.md`, which has not been run.

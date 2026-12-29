@@ -1,0 +1,12 @@
+comparator | columns | MSE rel. to B2 % | gain from adding log Z % | share of within-set var of log Z unexplained %
+B2                        11  100.0  28.5 (with β interaction 34.0)  9.46
+B2 x regime (λ, β)        44  73.3  18.9 (with β interaction 18.7)  7.31
++ cycles 4-6              52  70.0  22.4 (with β interaction 22.1)  7.06
++ log cycles              54  54.8  9.1 (with β interaction 8.8)  5.2
++ traces 4-6              53  62.7  17.8 (with β interaction 17.4)  6.92
++ spectral                58  52.7  12.0 (with β interaction 11.5)  6.63
++ disjoint pairs          67  50.8  13.3 (with β interaction 12.7)  4.94
++ log|det(I+λA)|          45  72.1  18.6 (with β interaction 18.4)  7.29
++ Bethe                   45  55.2  0.7 (with β interaction 0.7)  0.83
++ everything but log Z    373  42.5  10.9 (with β interaction 10.4)  4.43
+mean counts c2..c6 [54.5, 47.5, 183.5, 743.0, 3082.8]  mean λ 0.7052040083073873
