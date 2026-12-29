@@ -7,6 +7,10 @@ include("../settings.jl")
 include("../networks.jl")
 include("../sis.jl")
 include("../analysis.jl")
+include("../data.jl")
+include("../run.jl")
+include("../report.jl")
+include("../../../benchmark/provenance.jl")
 
 @testset "contagion experiment" begin
 
@@ -101,6 +105,41 @@ end
     @test V(-1, -2, -0.5) === :worse && V(0.5, -0.1, 1) === :not_established
     @test V(0.8, 0.2, 1.5) === :below_minimum && V(1.5, 1.1, 2) === :supported
     @test V(2.5, 0.9, 4) === :supported && V(2.5, 1.1, 4) === :strong
+end
+
+@testset "rehearsal of the main run" begin
+    # 20 and 25 vertices: other seeds than the experiment's. No result is shown.
+    stem, whole = joinpath(mktempdir(), "cut"), joinpath(mktempdir(), "whole")
+    kw = (; ntrain = 12, ntest = 12, sizes = (20, 25), nruns = 400)
+    quiet(f) = redirect_stdout(f, devnull)
+    quiet(() -> main_run(whole, ["Package" => "one"]; kw...))
+    # Interrupted within a set, then continued: the same files, times aside.
+    write_header(stem * ".txt", "test", ["Package" => "one"])
+    file = stem * "-n20-train.csv"
+    quiet(() -> append_sets(file, 20, :train, 5; nruns = 400))
+    text = read(file, String)
+    write(file, text[1:(end - 700)])
+    @test length(readlines(file)) < 26
+    quiet(() -> main_run(stem, ["Package" => "one"]; kw...))
+    bare(f) = [Base.split(l, ",")[1:(end - length(TIMES))] for l in readlines(f)]
+    names = filter(endswith(".csv"), readdir(dirname(whole)))
+    @test length(names) == 8
+    for f in names
+        g = joinpath(dirname(stem), replace(f, "whole" => "cut"))
+        @test bare(joinpath(dirname(whole), f)) == bare(g)
+    end
+    # Other revisions go on only if they reproduce what is saved.
+    quiet(() -> main_run(stem, ["Package" => "two"]; kw...))
+    @test occursin("reproduce exactly", read(stem * ".txt", String))
+    @test_throws "do not reproduce" quiet(() -> main_run(stem, ["Package" => "three"]; kw..., nruns = 31))
+    # Only the chosen κ is computed outside the training sets.
+    k = Int(num(read_table(stem * "-kappa.csv"), "index")[1])
+    test = read_table(stem * "-n20-test.csv")
+    @test all(j -> all(isnan, num(test, "z_$j")) == (j != k), eachindex(KAPPAS))
+    @test sort(unique(test["split"])) == ["test"] && length(test["set"]) == 60
+    quiet(() -> report(stem; sizes = (20, 25), nboot = 50, nperm = 4))
+    s = read_table(stem * "-summary.csv")
+    @test length(s["analysis"]) == 14 && all(isfinite, num(s, "gain"))
 end
 
 end

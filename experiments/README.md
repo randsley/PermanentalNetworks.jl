@@ -36,6 +36,9 @@ measures? The protocol, fixed before any run, is `dev/plans/contagion-tests.md`.
 julia --project=experiments -t auto experiments/contagion/test/runtests.jl     # known answers
 julia --project=experiments -t auto experiments/contagion/planted.jl bank      # 25 minutes, once
 julia --project=experiments -t auto experiments/contagion/planted.jl check     # what the design can detect
+julia --project=experiments -t auto experiments/contagion/pilot.jl             # times and noise only
+julia --project=experiments -t auto experiments/contagion/generate.jl          # committed code only; hours
+julia --project=experiments -t auto experiments/contagion/analyse.jl experiments/contagion/results/<date>-main
 ```
 
 | File | Contents |
@@ -44,3 +47,7 @@ julia --project=experiments -t auto experiments/contagion/planted.jl check     #
 | `sis.jl` | exact simulation of SIS, and the exact answer for tiny networks |
 | `analysis.jl` | set-centred ridge regression and the decision rule |
 | `planted.jl` | recovery of known effects |
+| `data.jl`, `run.jl` | the main run: workload estimate, tables, two stages, resuming |
+| `report.jl` | the protocol's comparisons |
+
+An interrupted main run goes on with `generate.jl <date>-main`.
