@@ -91,3 +91,21 @@ No contagion had been simulated on any network of the experiment.
   has more, with new simulated outcomes each time.
 - **Seeds:** size × 10⁶ + offset + k, with offset 0 for training, 100,000 for test, 200,000 for
   pilot and 300,000 for planted sets. All settings are in `experiments/contagion/settings.jl`.
+
+### 29 December 2026, after the pilot: more simulation runs
+
+The pilot (`experiments/contagion/results/2026-12-29-pilot.txt`: 20 sets of 50 vertices, 4 of
+100) recorded run times and noise only. Prevalence and `log Zλ` were not compared.
+
+- **5,000 runs per network instead of 200.** At 200 runs, simulation noise is 0.6% of the
+  within-set variance of prevalence. That is small, but any gain can only come from the part B₂
+  leaves unexplained, of which the noise could be a much larger share. The extra runs cost
+  little, and reduce the noise variance 25-fold.
+- **`log Zλ` settings unchanged.** At 50 vertices its sampling noise is 0.4% of the within-set
+  variance at κ = 1 and under 0.001% at the others. With 0.45% added at every κ, the planted
+  effects are recovered as before (`2026-12-29-planted-noise.csv`).
+- **Known limitation:** at 100 vertices and κ = 1 that noise is 13%. It matters only if κ = 1 is
+  chosen, and would weaken the size check, not the primary result.
+- **Weak contagion.** At a strength of 1.25, 97% of runs die out by time 50, so that check is
+  mostly about survival, not endemic prevalence.
+- **100 vertices:** contagion at strength 2, from a fully infected start, only.

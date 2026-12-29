@@ -82,7 +82,7 @@ function main(args)
     mode == "bank" && return bank()
     mode == "check" || error("say which: bank or check")
     noise = length(args) > 1 ? parse(Float64, args[2]) : 0.0
-    stem = joinpath(@__DIR__, "results", string(Dates.today(), "-planted"))
+    stem = joinpath(@__DIR__, "results", string(Dates.today(), "-planted", noise > 0 ? "-noise" : ""))
     out = check(noise)
     write(stem * ".csv", join(out, "\n") * "\n")
     open(stem * ".txt", "w") do io

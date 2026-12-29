@@ -1,0 +1,46 @@
+Contagion experiment, pilot: run times and noise only, 2026-12-29T01:53:29.730
+Protocol: dev/plans/contagion-tests.md; settings: experiments/contagion/settings.jl
+Script SHA-256: d8aa6c7e9897e1a1038891c17db7bae309bfb062f435a24cb186c96903e37f47
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+PermanentalNetworks: 0.1.0-DEV, commit bc0e0aa9bf1e16ac697a092640e459d0d2cc3f4d, DIRTY (1 changed or untracked paths)
+MatrixPermanents: 0.2.1, registered, git-tree-sha1 9cd686e748825ed1bd0eb215788b3b533da0bbb1
+
+== 50 vertices, 20 sets, 100 networks
+measures: 0.000705 s per network
+SIS, strength 1.25, 200 runs: 0.000671 s per network (all threads); prevalence 5.66e-5 to 0.0835, mean 0.0128; largest standard error 0.00714; noise share of the within-set variance 0.0341; extinct runs, mean 0.969, largest 1.0
+SIS, strength 2, 200 runs: 0.0033 s per network (all threads); prevalence 0.0385 to 0.446, mean 0.279; largest standard error 0.00987; noise share of the within-set variance 0.00637; extinct runs, mean 0.223, largest 0.895
+SIS, strength 4, 200 runs: 0.00981 s per network (all threads); prevalence 0.414 to 0.685, mean 0.588; largest standard error 0.00235; noise share of the within-set variance 0.000971; extinct runs, mean 0.0001, largest 0.005
+SIS, strength 2, 10% infected at the start, 200 runs: 0.00253 s per network (all threads); prevalence 0.0306 to 0.426, mean 0.239; largest standard error 0.0117; noise share of the within-set variance 0.0117; extinct runs, mean 0.337, largest 0.91
+log Zλ / n, κ = 1.0: 0.543 s per network, largest 0.912; largest standard error 0.00501; noise share of the within-set variance 0.00446; mixed 80, exact 18, sis 2; status ok
+log Zλ / n, κ = 3.0: 0.632 s per network, largest 0.952; largest standard error 0.000618; noise share of the within-set variance 5.79e-6; mixed 80, exact 18, sis 2; status ok
+log Zλ / n, κ = 10.0: 0.652 s per network, largest 0.988; largest standard error 0.00155; noise share of the within-set variance 5.45e-6; mixed 80, exact 18, sis 2; status ok
+log Zλ / n, κ = 30.0: 0.639 s per network, largest 0.969; largest standard error 0.000591; noise share of the within-set variance 9.72e-7; mixed 80, exact 18, sis 2; status ok
+log Zλ / n, κ = 100.0: 0.606 s per network, largest 0.937; largest standard error 0.000358; noise share of the within-set variance 3.07e-7; mixed 80, exact 18, sis 2; status ok
+
+== 100 vertices, 4 sets, 20 networks
+measures: 0.00314 s per network
+SIS, strength 1.25, 200 runs: 0.00253 s per network (all threads); prevalence 0.000819 to 0.0689, mean 0.0255; largest standard error 0.00524; noise share of the within-set variance 0.0578; extinct runs, mean 0.884, largest 1.0
+SIS, strength 2, 200 runs: 0.0101 s per network (all threads); prevalence 0.123 to 0.419, mean 0.311; largest standard error 0.00638; noise share of the within-set variance 0.00749; extinct runs, mean 0.0552, largest 0.36
+SIS, strength 4, 200 runs: 0.0244 s per network (all threads); prevalence 0.408 to 0.677, mean 0.577; largest standard error 0.00111; noise share of the within-set variance 0.000819; extinct runs, mean 0.0, largest 0.0
+SIS, strength 2, 10% infected at the start, 200 runs: 0.00775 s per network (all threads); prevalence 0.109 to 0.416, mean 0.301; largest standard error 0.00705; noise share of the within-set variance 0.0171; extinct runs, mean 0.0945, largest 0.455
+log Zλ / n, κ = 1.0: 1.16 s per network, largest 1.61; largest standard error 0.00303; noise share of the within-set variance 0.127; mixed 20; status ok
+log Zλ / n, κ = 3.0: 1.44 s per network, largest 1.83; largest standard error 0.000672; noise share of the within-set variance 6.49e-5; mixed 20; status ok
+log Zλ / n, κ = 10.0: 1.5 s per network, largest 1.9; largest standard error 0.000374; noise share of the within-set variance 3.65e-6; mixed 20; status ok
+log Zλ / n, κ = 30.0: 1.45 s per network, largest 1.87; largest standard error 0.000304; noise share of the within-set variance 1.17e-6; mixed 20; status ok
+log Zλ / n, κ = 100.0: 1.38 s per network, largest 1.79; largest standard error 0.000982; noise share of the within-set variance 2.04e-6; mixed 20; status ok

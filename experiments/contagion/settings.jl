@@ -24,7 +24,7 @@ const STRENGTH = 2.0
 const STRENGTHS = (1.25, 2.0, 4.0)
 const BURNIN = 25.0
 const HORIZON = 50.0
-const NRUNS = 200
+const NRUNS = 5_000                   # 200 in the pilot; see the amendment after it
 
 # λ = κ / (mean degree of the base network).
 const KAPPAS = (1.0, 3.0, 10.0, 30.0, 100.0)
