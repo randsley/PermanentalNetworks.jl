@@ -75,8 +75,8 @@ table, the largest over all training and test pools, are those of the sampling.
 
 * The comparator is local. The experiment doesn't show that ``p_{ii}`` does better than
   other network-wide measures.
-* κ = 30 was the largest value on the grid, and the gain was still rising there (see
-  below), so it is probably not the best value.
+* κ = 30 was the largest value on the grid. A later look at larger values (below) suggests
+  that about 100 would have done slightly better.
 * The interval holds the fitted models fixed. It leaves out the variation due to which
   training pools were drawn.
 * One generator, one set of parameters, and cycles only: no chains, and no real pools.
@@ -94,9 +94,17 @@ pools of 50 pairs only, with 10-fold cross-validation by pool and a fixed ridge 
 | 3 | 7.8 % | 7.8 | 6.4 to 9.1 |
 | 10 | 15.4 % | 7.6 | 7.0 to 8.3 |
 | 30 | 18.6 % | 3.2 | 2.5 to 3.8 |
+| 100 | 19.6 % | 1.0 | 0.5 to 1.4 |
+| 300 | 19.5 % | 0.0 | −0.3 to 0.2 |
+| 1000 | 19.1 % | −0.4 | −0.6 to −0.2 |
 
-As κ grows, ``p_{ii}`` tends to the share of maximum cycle covers that leave the pair out.
-Whether the gain levels off towards that limit, or peaks before it, is not yet known.
+The gain levels off at κ of about 100 to 300, about 1 percentage point above κ = 30. As κ
+grows, ``p_{ii}`` tends to the share of maximum cycle covers that leave the pair out, so
+most of the signal is already in the largest configurations. The slight fall at 1000 also
+appears with other folds and other clipping limits. It need not mean that smaller
+configurations carry information of their own: by then a fifth of the values are so close
+to 0 or 1 that they are clipped. Using another κ for prediction would need confirming on
+new pools.
 
 ## A fault found during the run
 
