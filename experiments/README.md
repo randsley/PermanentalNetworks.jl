@@ -20,6 +20,7 @@ julia --project=experiments -t auto experiments/exchange/analyse.jl experiments/
 | `stats.jl` | ridge logistic regression, cross-validation and bootstrap by pool, permutations |
 | `data.jl` | the tables of pairs and pools |
 | `analysis.jl` | the protocol's comparisons |
+| `kappa.jl`, `analyse_kappa.jl` | exploratory: the gain at larger κ, training pools only |
 
 An interrupted main run goes on with `generate.jl main <date>-main`. After a change of code
 it does so only if the new code reproduces saved pools exactly.
