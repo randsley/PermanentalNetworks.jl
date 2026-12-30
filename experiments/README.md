@@ -61,7 +61,8 @@ the gain, on the training sets only. It informed the protocol of the next experi
 
 What does `log Zλ` capture that the first contagion experiment's measures do not: longer cycles,
 closed walks, spectral structure, or competition between cycles for vertices? And is its Bethe
-approximation enough? The protocol is `dev/plans/contagion-mechanism.md`. **Not run yet.**
+approximation enough? The protocol is `dev/plans/contagion-mechanism.md`; the
+result is `docs/src/experiments/mechanism.md`.
 
 ```
 julia --project=experiments -t auto experiments/mechanism/test/runtests.jl     # known answers

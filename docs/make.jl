@@ -23,6 +23,7 @@ makedocs(;
         "Experiments" => [
             "Unmatched pairs" => "experiments/exchange.md",
             "Contagion" => "experiments/contagion.md",
+            "Contagion: what log Zλ captures" => "experiments/mechanism.md",
         ],
         "Theory" => "theory.md",
         "API" => "api.md",

@@ -46,5 +46,7 @@ true
   exchange pools, with the protocol fixed in advance.
 * [Does log Zλ predict how far contagion persists?](experiments/contagion.md): a test on
   synthetic networks, with the protocol fixed in advance.
+* [What does log Zλ capture about contagion?](experiments/mechanism.md): how much of that
+  prediction simpler measures account for.
 
 See [Theory](theory.md) for the identities behind each function.
