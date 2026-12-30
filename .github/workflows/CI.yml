@@ -44,17 +44,6 @@ jobs:
           version: ${{ matrix.version }}
       - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
-      # Julia 1.10 ignores [sources], so it cannot find the unregistered ExchangeClearing.jl.
-      - name: Drop the unregistered test dependency (Julia 1.10)
-        if: matrix.version == 'lts'
-        shell: julia --project=. --color=yes {0}
-        run: |
-          # ExchangeClearing.jl (a weak dependency, unregistered) cannot be added to the
-          # test environment on Pkg 1.10: a URL-tracked test dependency may not share
-          # dependencies with the package. Drop it here; the extension's testset is then
-          # skipped on Julia 1.10 and runs on every other version.
-          lines = readlines("test/Project.toml")
-          write("test/Project.toml", join(filter(l -> !startswith(l, "ExchangeClearing ="), lines), "\n") * "\n")
       - uses: julia-actions/julia-runtest@v1
         with:
           coverage: false

@@ -5,7 +5,6 @@ MatrixPermanents = "3789c504-a494-4d33-8a67-74ca98f790ff"
 PermanentalNetworks = "2882f763-92f3-48fa-b237-6f9f21580075"
 
 [sources]
-ExchangeClearing = {url = "https://github.com/randsley/ExchangeClearing.jl", rev = "main"}
 PermanentalNetworks = {path = ".."}
 
 [compat]
