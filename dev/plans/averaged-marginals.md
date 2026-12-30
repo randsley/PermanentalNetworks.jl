@@ -84,3 +84,59 @@ calibration; results by third of the entropy range; growth from n = 10 to 20 to 
 ## Limits
 Every matrix is synthetic. Beyond n = 20 only bands are tested, and they are a special structure. The
 marks 0.1, one half and 0.005 are judgements, chosen with the exploratory results above in view.
+
+## Amendment 1 (30 December 2026, before any matrix of the new kinds was drawn)
+**Why.** The literature search found no average of Bethe with Sinkhorn-type or corrected Sinkhorn marginals. It
+did find a simpler rival: fractional belief propagation, β(1−β)^γ ∝ W, which runs from Sinkhorn (γ = 0)
+to Bethe (γ = 1). Chertkov and Yedidia (2013) studied it for the permanent, Williams (2014) reports better marginals,
+and Williams and Lau (2018) use γ = 0.55 for tracking. The text above has only γ = ½, without a verdict. The search
+was not exhaustive: Williams (2014) was read as an abstract, and Crouse and Willett (2017), on association
+probabilities from the permanent, could not be read.
+
+**Exploratory, on the old kinds of matrices** (n = 20, 100 each): mean T, and share with T > 0.1.
+
+| Family | Bethe | γ = 0.75 | γ = 0.9 | Average |
+|:--|--:|--:|--:|--:|
+| Gaussian | 0.025, 4 % | 0.037, 0 % | 0.018, 0 % | 0.023, 0 % |
+| Points | 0.040, 8 % | 0.037, 0 % | 0.034, 1 % | 0.026, 0 % |
+| Clusters | 0.023, 0 % | 0.021, 0 % | 0.020, 0 % | 0.014, 0 % |
+| Sparse | 0.031, 5 % | 0.042, 1 % | 0.020, 0 % | 0.028, 0 % |
+| Near 4-cycles | 0.133, 57 % | 0.077, 33 % | 0.091, 44 % | 0.081, 37 % |
+
+γ = 0.9 had a lower mean T than Bethe in all 15 combinations of family and size (8, 14, 20). It was chosen from
+γ = 0.5, 0.6, 0.75 and 0.9 with this table in view, and is now fixed.
+
+**Changes**
+1. **F, the fractional method with γ = 0.9, is a second candidate.** Decisions 1, 2 and 3 are applied to it as they are to A.
+2. **A against F:** mean T(A) − T(F) over the four n = 20 cells, equally weighted. A beats F if the 95 % bootstrap
+   interval lies below 0.
+3. **What we do**, in place of the first row of the table under "Decisions":
+
+| Result | What we do |
+|:--|:--|
+| A passes 1, 2 and 3, and beats F | propose the average as the default |
+| otherwise, F passes 1, 2 and 3 | propose γ = 0.9 as the default |
+| otherwise | no new default; the other rows of the table apply to each candidate, and a candidate that passes all three is offered as an option |
+
+4. γ = 0.75 joins the descriptive comparisons. The pilot shows no error of F or of γ = 0.75 either.
+5. All methods are compared on the same matrices: those where Bethe, corrected Sinkhorn and F all converged. A fails
+   where Bethe or corrected Sinkhorn does.
+
+**Details the text above left open**
+- **Networks:** round(n × degree) links, degree uniform on 2 to 6. The reciprocated share is uniform from the least that
+  leaves room for the links (0 at n = 20) to 1. Log-normal weights are exp of a standard normal.
+- **Tracking:** m targets (uniform between 0.4 n and 0.6 n) and n − m detections in a square of area m. Detection
+  probability uniform on 0.5 to 0.95, noise uniform on 0.1 to 0.6, false-alarm density log-uniform on 0.05 to 1. The matrix is
+  [R D; 1 1]: R the likelihood ratios of target and detection, D diagonal with the probability of a miss, and
+  rows of ones. Its permanent is a constant times the sum over all associations.
+- **Control:** "near 0" means a mean difference under 0.002 in size.
+
+**References**
+- Chertkov, M., & Yedidia, A. B. (2013). Approximating the permanent with fractional belief propagation. *Journal of
+  Machine Learning Research*, 14, 2029–2066. https://www.jmlr.org/papers/v14/chertkov13a.html
+- Crouse, D. F., & Willett, P. (2017). Computation of target-measurement association probabilities using the matrix
+  permanent. *IEEE Transactions on Aerospace and Electronic Systems*. https://doi.org/10.1109/taes.2017.2664479
+- Williams, J. L. (2014). Interior point solution of fractional Bethe permanent. *IEEE Workshop on Statistical Signal
+  Processing*. https://doi.org/10.1109/ssp.2014.6884613
+- Williams, J. L., & Lau, R. A. (2018). Multiple scan data association by convex variational inference. *IEEE
+  Transactions on Signal Processing*. https://doi.org/10.1109/tsp.2018.2802460
