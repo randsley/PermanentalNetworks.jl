@@ -1,0 +1,40 @@
+Averaged marginals, pilot: time, failures and Bethe's count only, 2026-12-30T17:04:32.054
+Protocol: dev/plans/averaged-marginals.md with amendments 1 and 2; settings: experiments/averaged/settings.jl
+Synthetic matrices only; no external data.
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+MatrixPermanents: 0.2.3, registered, git-tree-sha1 b4bafc35ebe113a47c4db02372f8c344d4405c21
+PermanentalNetworks: 0.1.0, commit ea790e5e5efd9c41136c69079fef2729fdd1e78e, DIRTY (6 changed or untracked paths)
+networks, n = 10      Bethe's T > 0.1:  4 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 0.37, halfway 1.47, γ = 0.75 2.48, γ = 0.9 3.43, Bethe 1.0, corrected Sinkhorn 0.482, exact 0.0811 | 1000 matrices on 8 threads: about 0.0605 min
+networks, n = 20      Bethe's T > 0.1:  2 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 3.34, halfway 18.2, γ = 0.75 60.1, γ = 0.9 71.9, Bethe 33.6, corrected Sinkhorn 4.66, exact 161.0 | 1000 matrices on 8 threads: about 0.81 min
+heavytails, n = 10    Bethe's T > 0.1:  3 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 0.122, halfway 1.18, γ = 0.75 1.53, γ = 0.9 1.96, Bethe 0.667, corrected Sinkhorn 9.32, exact 0.0925 | 1000 matrices on 8 threads: about 0.0895 min
+heavytails, n = 20    Bethe's T > 0.1:  0 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 17.0, halfway 19.4, γ = 0.75 20.9, γ = 0.9 39.5, Bethe 25.9, corrected Sinkhorn 25.7, exact 191.0 | 1000 matrices on 8 threads: about 0.946 min
+tracking, n = 10      Bethe's T > 0.1:  0 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 0.0667, halfway 0.786, γ = 0.75 1.13, γ = 0.9 1.43, Bethe 0.406, corrected Sinkhorn 0.348, exact 0.179 | 1000 matrices on 8 threads: about 0.0171 min
+tracking, n = 20      Bethe's T > 0.1:  0 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 3.15, halfway 29.4, γ = 0.75 28.2, γ = 0.9 45.3, Bethe 15.8, corrected Sinkhorn 9.41, exact 180.0 | 1000 matrices on 8 threads: about 0.955 min
+bands, n = 20         Bethe's T > 0.1:  2 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 0.31, halfway 4.21, γ = 0.75 6.66, γ = 0.9 10.5, Bethe 2.43, corrected Sinkhorn 0.777, exact 6.91 | 1000 matrices on 8 threads: about 0.103 min
+bands, n = 100        Bethe's T > 0.1:  0 of 20 | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | Bethe: fast 20, split 0, package 0, failed 0
+    ms per matrix: Sinkhorn 19.6, halfway 58.1, γ = 0.75 90.1, γ = 0.9 135.0, Bethe 213.0, corrected Sinkhorn 53.7, exact 31.2 | 1000 matrices on 8 threads: about 2.14 min
+
+In the four deciding cells: 4 of 80, so about 200 expected in the main run; decision 1 needs 50

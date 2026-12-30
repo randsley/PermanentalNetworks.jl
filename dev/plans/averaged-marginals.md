@@ -140,3 +140,13 @@ probabilities from the permanent, could not be read.
   Processing*. https://doi.org/10.1109/ssp.2014.6884613
 - Williams, J. L., & Lau, R. A. (2018). Multiple scan data association by convex variational inference. *IEEE
   Transactions on Signal Processing*. https://doi.org/10.1109/tsp.2018.2802460
+
+## Amendment 2 (30 December 2026, after the first pilot and before the main run)
+**A solver, not a method.** In the pilot, Bethe failed on 1 of 20 bands at n = 20 and 3 of 20 at n = 100, over the
+2 % that the protocol allows. Matrices with zeros went to MatrixPermanents' `bethe_permanent`, which stopped before it
+converged. They now go first to the accelerated solver of the assignment study, with zeros raised to 1e-250.
+Its result is used only if certified and with no belief above 1e-12 on a zero; otherwise `bethe_permanent` is used.
+
+Checked on Bethe alone, on 960 matrices from the pilot's stream of seeds (300 each of networks, tracking and bands at n = 20,
+60 bands at n = 100). The accelerated solver failed on none, `bethe_permanent` on 13. Where both converged, no belief
+differed by more than 4e-8. No error of any candidate was looked at. The pilot was then repeated on the same seeds.

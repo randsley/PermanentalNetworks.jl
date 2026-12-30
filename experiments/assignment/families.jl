@@ -45,7 +45,11 @@ end
 
 function draw_logweights(family::Symbol, n, seed)
     rng = Xoshiro(seed)
-    L = drop_unmatched(base_logweights(family, n, rng))
+    return tempered(drop_unmatched(base_logweights(family, n, rng)), rng)
+end
+
+# Unit spread, then the temperature. Every finite entry must lie on a permutation.
+function tempered(L, rng)
     on = isfinite.(L)
     L = (L .- mean(L[on])) ./ std(L[on])
     entropy(logβ) = row_entropy(scale(exp(logβ) .* L).Q)

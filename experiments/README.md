@@ -115,3 +115,25 @@ julia --project=experiments -t auto experiments/assignment/analyse.jl experiment
 | `explore.jl` | figures chosen after the results were seen; no verdict rests on them |
 
 An interrupted main run goes on with `generate.jl <date>-main`.
+
+## averaged
+
+Is the average of Bethe and corrected Sinkhorn, or fractional belief propagation with γ = 0.9, a safer default than
+Bethe for marginals? Tested on four new kinds of matrices. The protocol is `dev/plans/averaged-marginals.md`.
+**No result yet:** the pilot is `averaged/results/2026-12-30-pilot.txt`.
+
+```
+julia --project=experiments -t auto experiments/averaged/test/runtests.jl      # known answers
+julia --project=experiments -t auto experiments/averaged/pilot.jl              # time, failures and Bethe's count only
+julia --project=experiments -t auto experiments/averaged/generate.jl           # committed code only; under 10 minutes
+julia --project=experiments experiments/averaged/analyse.jl experiments/averaged/results/<date>-main
+```
+
+| File | Contents |
+|:--|:--|
+| `families.jl` | networks, heavy tails, tracking and bands |
+| `band.jl` | exact marginals of a banded matrix at any size |
+| `data.jl` | the seven methods, and one row per matrix |
+| `analysis.jl`, `report.jl` | the decisions, and the report, controls first |
+
+Methods, exact marginals to 20 rows and error measures are those of `assignment/`.
