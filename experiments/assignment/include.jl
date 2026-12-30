@@ -1,0 +1,12 @@
+# Everything but the scripts.
+include("settings.jl")
+include("bethe.jl")
+include("exact.jl")
+include("methods.jl")
+include("scores.jl")
+include("families.jl")
+include("bose.jl")
+include("analysis.jl")
+include("data.jl")
+include("report.jl")
+include("../../benchmark/provenance.jl")

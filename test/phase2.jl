@@ -125,3 +125,25 @@ end
         @test e.method === :exact && all(e.P[i, i] ≈ 1 / 3 for i in 1:60)
     end
 end
+
+@testset "Bethe marginals: converged or refused" begin
+    # Found among random banded matrices: belief propagation stalls on both in the default 10⁴ sweeps.
+    slow = [1.0 0.3 0.04 0 0 0; 84.15 1 1.55 8.22 0 0; 1.73 9.61 1 3.6 2.38 0; 0 0.01 0.66 1 8.92 55.56;
+            0 0 11.87 0.21 1 2.23; 0 0 0 0.23 6.3 1]
+    stuck = [1.0 8.47 0.1 0 0; 0.63 1 0.06 1.14 0; 0.04 1.7 1 0.01 57.06; 0 2.11 1.18 1 1.01; 0 0 0.01 0.05 1]
+    bethe = PermanentalNetworks.MatrixPermanents.bethe_permanent
+    @test !bethe(slow).converged && !bethe(stuck).converged
+    m = marginals(slow - I; λ = 1.0, method = :bethe)
+    @test m.method === :bethe && !m.exact
+    # Diagonal from another solver (accelerated message passing, experiments/assignment/bethe.jl).
+    @test diag(m.P) ≈ [0.007416655, 0.000309628, 5.5580e-5, 3.9053e-5, 2.2011e-5, 2.3777e-5] atol = 1e-6
+    for kw in ((; method = :bethe), (; maxwork = 1, allow_random = false))
+        err = try
+            marginals(stuck - I; λ = 1.0, kw...)
+        catch e
+            e
+        end
+        @test err isa ArgumentError && occursin("did not converge", err.msg) && occursin(":sis", err.msg)
+    end
+    @test marginals(stuck - I; λ = 1.0, method = :sis, seed = 1, nsamples = 100).method === :sis
+end

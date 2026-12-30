@@ -1,0 +1,16 @@
+Exploratory, chosen after the results were seen; no verdict rests on these figures
+
+Bethe's T divided by the score G, by family: median
+  gaussian   0.405
+  points     0.736
+  clusters   0.972
+  sparse     0.439
+  fourcycles 0.983
+
+T of corrected Sinkhorn against the others: matrices where it is lower; median, 90th percentile and largest T
+  gaussian   of 900: than Sinkhorn 900, than Bethe 215 | corrected 0.0509 0.095 0.183 | Bethe 0.0269 0.116 0.258 | Sinkhorn 0.129 0.203 0.287
+  points     of 900: than Sinkhorn 900, than Bethe 458 | corrected 0.0326 0.0585 0.112 | Bethe 0.0359 0.124 0.337 | Sinkhorn 0.0971 0.156 0.211
+  clusters   of 900: than Sinkhorn 900, than Bethe 688 | corrected 0.012 0.0444 0.129 | Bethe 0.0204 0.0679 0.302 | Sinkhorn 0.0438 0.108 0.241
+  sparse     of 895: than Sinkhorn 895, than Bethe 267 | corrected 0.0551 0.103 0.171 | Bethe 0.0322 0.116 0.22 | Sinkhorn 0.137 0.206 0.284
+  fourcycles of 900: than Sinkhorn 900, than Bethe 629 | corrected 0.031 0.0764 0.0961 | Bethe 0.0964 0.392 0.489 | Sinkhorn 0.105 0.178 0.202
+  all        of 4495: than Sinkhorn 4495, than Bethe 2257 | corrected 0.0334 0.0827 0.183 | Bethe 0.0345 0.152 0.489 | Sinkhorn 0.0993 0.181 0.287

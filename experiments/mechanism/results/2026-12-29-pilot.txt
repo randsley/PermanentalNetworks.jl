@@ -1,0 +1,47 @@
+Mechanism experiment, pilot: run times and noise only, 2026-12-29T21:38:47.261
+Protocol: dev/plans/contagion-mechanism.md; settings: experiments/mechanism/settings.jl
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+PermanentalNetworks: 0.1.0-DEV, commit 0a4bb797126a6d4cb212bd5a9726a9d1208068da, clean
+MatrixPermanents: 0.2.2, registered, git-tree-sha1 37e87efedea1681232f3f70b18b65a9db71fbedd
+
+== 50 vertices, 20 sets, 100 networks
+sec_features: 0.0064 s per network
+sec_sis: 0.217 s per network
+sec_z: 0.714 s per network
+sec_marginals: 1.28 s per network
+prevalence: 0.0112 to 0.675; noise share of the within-set variance 0.000226; extinct runs, mean 0.138
+log Zλ / n: noise share 3.98e-6
+z_status: ok 100
+z_method: exact 12, mixed 83, sis 5
+bethe_status: ok 100
+marginal_status: ok 100
+occupancy / n: noise share 0.000328
+entropy / n: noise share 2.49e-5
+
+== 100 vertices, 4 sets, 20 networks
+sec_features: 0.0222 s per network
+sec_sis: 0.319 s per network
+sec_z: 1.72 s per network
+sec_marginals: 1.73e-7 s per network
+prevalence: 0.0278 to 0.618; noise share of the within-set variance 0.000866; extinct runs, mean 0.219
+log Zλ / n: noise share 4.99e-6
+z_status: ok 20
+z_method: mixed 20
+bethe_status: ok 20
+marginal_status: skipped 20

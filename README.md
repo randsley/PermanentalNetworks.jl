@@ -1,10 +1,11 @@
 # PermanentalNetworks.jl
 
+[![Stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://randsley.github.io/PermanentalNetworks.jl/stable/)
 [![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://randsley.github.io/PermanentalNetworks.jl/dev/)
 [![Build Status](https://github.com/randsley/PermanentalNetworks.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/randsley/PermanentalNetworks.jl/actions/workflows/CI.yml?query=branch%3Amain)
 [![Aqua](https://raw.githubusercontent.com/JuliaTesting/Aqua.jl/master/badge.svg)](https://github.com/JuliaTesting/Aqua.jl)
 
-**Status: Pre-release: API will change.**
+**Status:** early release (0.x); the API may change between minor versions.
 
 PermanentalNetworks.jl computes and interprets the cycle-cover partition function of
 weighted directed networks. For a non-negative adjacency matrix `A` and `λ ≥ 0` it
@@ -19,11 +20,10 @@ credit rings). All numerical kernels come from
 
 ## Installation
 
-The package is not in the General registry yet. Install it from GitHub, with Julia 1.10 or
-later:
+The package is in Julia's General registry and needs Julia 1.10 or later:
 
 ```julia
-julia> using Pkg; Pkg.add(url = "https://github.com/randsley/PermanentalNetworks.jl")
+julia> using Pkg; Pkg.add("PermanentalNetworks")
 ```
 
 ## Example
@@ -40,13 +40,13 @@ julia> exp(m.logZ) ≈ 3, occupancy(m) ≈ 4/3
 ```
 
 The [documentation](https://randsley.github.io/PermanentalNetworks.jl/dev/) has tutorials, the
-theory behind every function, and two experiments whose protocols were fixed in advance.
+theory behind every function, and four experiments whose protocols were fixed in advance.
 
 ## Dependency on MatrixPermanents.jl
 
 The kernels this package needs (`logpermanent`, `permanent_minors`, `sinkhorn`,
 `permanent_bounds`, `bethe_permanent`, the walk estimator and `:auto` estimates) are in
-MatrixPermanents.jl 0.2.2, which is in the General registry. To work against a
+MatrixPermanents.jl 0.2.3, which is in the General registry. To work against a
 local checkout instead:
 
 ```julia

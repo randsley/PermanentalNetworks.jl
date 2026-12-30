@@ -108,7 +108,8 @@ below 0.003 % for ``\log Z_λ / n``.
   the measures could interact with λ and the infection rate.
 * The comparator counts cycles of 2 and 3 only. The experiment doesn't show that
   ``\log Z_λ`` does better than counts of longer cycles or closed walks, or than other
-  network-wide measures.
+  network-wide measures. [A second experiment](mechanism.md) tested this: beyond those counts,
+  walks, spectral measures and overlaps of cycles, a gain was not established.
 * It shows shared information, not the mechanism behind it.
 * The interval holds the fitted models fixed. It leaves out the variation due to which
   training sets were drawn.

@@ -1,0 +1,141 @@
+== Matrices, and failures
+networks, n = 10      1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 8.9e-16
+networks, n = 20      1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 2.3e-14
+heavytails, n = 10    1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 1.8e-15
+heavytails, n = 20    1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 2.3e-13
+tracking, n = 10      1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 8.9e-16
+tracking, n = 20      1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 1.2e-13
+bands, n = 20         1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 4.4e-16
+bands, n = 100        1000 of 1000 used | failed: Sinkhorn 0, halfway 0, γ = 0.75 0, γ = 0.9 0, Bethe 0, corrected Sinkhorn 0 | largest error of a row or column sum of P 6.7e-16
+
+== Control: labels swapped at random within matrices. Decision 1 must not pass; mean difference under 0.002
+average   decision 1: fail, mean difference 0.0002: as it should be
+γ = 0.9   decision 1: fail, mean difference 0.0001: as it should be
+
+== Candidate: average
+1. Safer? share with T > 0.1: 0.0 % against Bethe's 4.0 % (159 matrices); difference -4.0 % [-4.6 %, -3.4 %]: pass
+2. No price? pass
+     networks, n = 20      mean difference -0.0093, upper bound -0.0078
+     heavytails, n = 20    mean difference -0.0005, upper bound 0.0004
+     tracking, n = 20      mean difference 0.0021, upper bound 0.0024
+     bands, n = 20         mean difference -0.0148, upper bound -0.0135
+3. At n = 100? mean difference -0.0054, upper bound -0.0047; share with T > 0.1: 0.0 % against 0.1 %: pass
+
+== Candidate: γ = 0.9
+1. Safer? share with T > 0.1: 0.0 % against Bethe's 4.0 % (159 matrices); difference -4.0 % [-4.5 %, -3.4 %]: pass
+2. No price? pass
+     networks, n = 20      mean difference -0.0091, upper bound -0.0078
+     heavytails, n = 20    mean difference -0.0058, upper bound -0.0049
+     tracking, n = 20      mean difference 0.0015, upper bound 0.0017
+     bands, n = 20         mean difference -0.0154, upper bound -0.0141
+3. At n = 100? mean difference -0.0072, upper bound -0.0064; share with T > 0.1: 0.0 % against 0.1 %: pass
+
+== Average against γ = 0.9: mean difference 0.0016 [0.0013, 0.0019]; the average does not beat it
+
+== Outcome: propose γ = 0.9 as the default
+
+== No verdict from here on. Mean over the matrices used; time in ms, all, on one thread
+
+networks, n = 10
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.1286    60.5 %    0.0705     0.5326   0.0211      0     1.24
+  halfway               0.0752    29.5 %    0.0277     0.3623   0.0124      0     1.81
+  γ = 0.75              0.0368     0.0 %    0.0086     0.2098   0.0052      0     2.63
+  γ = 0.9               0.0298     0.2 %    0.0229     0.4293   0.0040      0     3.92
+  Bethe                 0.0518    15.0 %    0.4742     3.4946   0.0090      0     2.54
+  corrected Sinkhorn    0.0584    16.1 %    0.0183     0.2712   0.0096      0     1.55
+  average               0.0252     0.0 %    0.0052     0.1594   0.0030      0     2.85
+  entropy third 1, mean T: Sinkhorn 0.1634, halfway 0.0890, γ = 0.75 0.0401, γ = 0.9 0.0426, Bethe 0.0755, corrected Sinkhorn 0.0702, average 0.0329
+  entropy third 2, mean T: Sinkhorn 0.1481, halfway 0.0908, γ = 0.75 0.0452, γ = 0.9 0.0330, Bethe 0.0571, corrected Sinkhorn 0.0718, average 0.0287
+  entropy third 3, mean T: Sinkhorn 0.0742, halfway 0.0457, γ = 0.75 0.0249, γ = 0.9 0.0138, Bethe 0.0229, corrected Sinkhorn 0.0332, average 0.0141
+
+networks, n = 20
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.1421    69.6 %    0.0837     0.6151   0.0109      0     4.87
+  halfway               0.0900    36.1 %    0.0386     0.4518   0.0071      0    27.76
+  γ = 0.75              0.0516     4.2 %    0.0155     0.2998   0.0036      0    49.32
+  γ = 0.9               0.0337     0.1 %    0.0186     0.3573   0.0019      0    75.20
+  Bethe                 0.0428     7.4 %    0.2866     2.7214   0.0031     84    23.46
+  corrected Sinkhorn    0.0687    19.8 %    0.0249     0.3389   0.0054      0     9.17
+  average               0.0335     0.0 %    0.0081     0.2194   0.0019      0    27.76
+  entropy third 1, mean T: Sinkhorn 0.1711, halfway 0.1024, γ = 0.75 0.0550, γ = 0.9 0.0434, Bethe 0.0601, corrected Sinkhorn 0.0793, average 0.0389
+  entropy third 2, mean T: Sinkhorn 0.1585, halfway 0.1036, γ = 0.75 0.0600, γ = 0.9 0.0351, Bethe 0.0460, corrected Sinkhorn 0.0802, average 0.0371
+  entropy third 3, mean T: Sinkhorn 0.0967, halfway 0.0639, γ = 0.75 0.0397, γ = 0.9 0.0225, Bethe 0.0221, corrected Sinkhorn 0.0467, average 0.0246
+
+heavytails, n = 10
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.1207    65.2 %    0.0714     2.9205   0.0202      0     0.24
+  halfway               0.0642    13.4 %    0.0250     2.3107   0.0110      0     1.49
+  γ = 0.75              0.0284     0.0 %    0.0068     1.8058   0.0044      0     2.06
+  γ = 0.9               0.0207     0.1 %    0.0183     1.8241   0.0032      0     3.25
+  Bethe                 0.0427    11.2 %    0.4179     3.8174   0.0081    180     0.80
+  corrected Sinkhorn    0.0471     4.0 %    0.0150     2.2563   0.0077      0     1.15
+  average               0.0206     0.0 %    0.0053     1.9132   0.0029      0     1.72
+  entropy third 1, mean T: Sinkhorn 0.1332, halfway 0.0632, γ = 0.75 0.0240, γ = 0.9 0.0350, Bethe 0.0647, corrected Sinkhorn 0.0501, average 0.0270
+  entropy third 2, mean T: Sinkhorn 0.1502, halfway 0.0858, γ = 0.75 0.0409, γ = 0.9 0.0214, Bethe 0.0497, corrected Sinkhorn 0.0631, average 0.0250
+  entropy third 3, mean T: Sinkhorn 0.0787, halfway 0.0437, γ = 0.75 0.0203, γ = 0.9 0.0058, Bethe 0.0135, corrected Sinkhorn 0.0280, average 0.0098
+
+heavytails, n = 20
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.1117    62.8 %    0.0645     2.9805   0.0087      0     8.31
+  halfway               0.0640    11.7 %    0.0253     2.4796   0.0051      0    34.85
+  γ = 0.75              0.0325     0.0 %    0.0079     2.0739   0.0025      0    54.62
+  γ = 0.9               0.0139     0.0 %    0.0045     1.7945   0.0009    203    75.99
+  Bethe                 0.0197     1.7 %    0.1060     2.2084   0.0017      0    24.55
+  corrected Sinkhorn    0.0435     1.8 %    0.0138     2.3159   0.0033      0    24.61
+  average               0.0192     0.0 %    0.0041     1.8423   0.0013      0    40.85
+  entropy third 1, mean T: Sinkhorn 0.1439, halfway 0.0818, γ = 0.75 0.0405, γ = 0.9 0.0212, Bethe 0.0406, corrected Sinkhorn 0.0609, average 0.0276
+  entropy third 2, mean T: Sinkhorn 0.1344, halfway 0.0782, γ = 0.75 0.0408, γ = 0.9 0.0151, Bethe 0.0146, corrected Sinkhorn 0.0518, average 0.0225
+  entropy third 3, mean T: Sinkhorn 0.0567, halfway 0.0318, γ = 0.75 0.0161, γ = 0.9 0.0052, Bethe 0.0039, corrected Sinkhorn 0.0179, average 0.0075
+
+tracking, n = 10
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.0726    21.6 %    0.0317     1.1210   0.0101      0     0.15
+  halfway               0.0409     0.8 %    0.0121     0.9235   0.0058      0     1.11
+  γ = 0.75              0.0218     0.0 %    0.0045     0.7690   0.0031      0     1.55
+  γ = 0.9               0.0108     0.0 %    0.0042     0.6475   0.0014      0     2.01
+  Bethe                 0.0137     0.6 %    0.0107     0.6122   0.0021      0     0.65
+  corrected Sinkhorn    0.0261     0.0 %    0.0053     0.8903   0.0037      0     0.34
+  average               0.0125     0.0 %    0.0018     0.6228   0.0017      0     0.83
+  entropy third 1, mean T: Sinkhorn 0.0969, halfway 0.0529, γ = 0.75 0.0283, γ = 0.9 0.0155, Bethe 0.0209, corrected Sinkhorn 0.0341, average 0.0170
+  entropy third 2, mean T: Sinkhorn 0.0783, halfway 0.0454, γ = 0.75 0.0240, γ = 0.9 0.0106, Bethe 0.0128, corrected Sinkhorn 0.0293, average 0.0135
+  entropy third 3, mean T: Sinkhorn 0.0426, halfway 0.0245, γ = 0.75 0.0131, γ = 0.9 0.0063, Bethe 0.0073, corrected Sinkhorn 0.0148, average 0.0071
+
+tracking, n = 20
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.0560    10.2 %    0.0180     0.7429   0.0030      0     4.97
+  halfway               0.0334     0.1 %    0.0074     0.6472   0.0018      0    30.61
+  γ = 0.75              0.0192     0.0 %    0.0030     0.5796   0.0010      0    43.44
+  γ = 0.9               0.0104     0.0 %    0.0019     0.5281   0.0004      0    55.71
+  Bethe                 0.0089     0.0 %    0.0034     0.4999   0.0004      0    21.93
+  corrected Sinkhorn    0.0203     0.0 %    0.0031     0.5789   0.0011      0    10.37
+  average               0.0110     0.0 %    0.0012     0.5100   0.0005      0    27.34
+  entropy third 1, mean T: Sinkhorn 0.0842, halfway 0.0513, γ = 0.75 0.0302, γ = 0.9 0.0173, Bethe 0.0149, corrected Sinkhorn 0.0334, average 0.0184
+  entropy third 2, mean T: Sinkhorn 0.0568, halfway 0.0340, γ = 0.75 0.0197, γ = 0.9 0.0105, Bethe 0.0082, corrected Sinkhorn 0.0203, average 0.0111
+  entropy third 3, mean T: Sinkhorn 0.0270, halfway 0.0147, γ = 0.75 0.0076, γ = 0.9 0.0035, Bethe 0.0035, corrected Sinkhorn 0.0072, average 0.0033
+
+bands, n = 20
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.1398    75.2 %    0.0903     2.5487   0.0109      0     0.59
+  halfway               0.0840    37.6 %    0.0397     2.0400   0.0066      0     3.45
+  γ = 0.75              0.0471     0.4 %    0.0159     1.5957   0.0032      0     6.33
+  γ = 0.9               0.0339     0.0 %    0.0192     1.4860   0.0018      0    10.80
+  Bethe                 0.0493     6.8 %    0.3562     3.3086   0.0038    115     3.01
+  corrected Sinkhorn    0.0636    15.5 %    0.0261     1.6809   0.0048      0     1.39
+  average               0.0346     0.0 %    0.0107     1.5540   0.0019      0     3.82
+  entropy third 1, mean T: Sinkhorn 0.1517, halfway 0.0802, γ = 0.75 0.0372, γ = 0.9 0.0327, Bethe 0.0619, corrected Sinkhorn 0.0639, average 0.0337
+  entropy third 2, mean T: Sinkhorn 0.1794, halfway 0.1149, γ = 0.75 0.0678, γ = 0.9 0.0438, Bethe 0.0587, corrected Sinkhorn 0.0895, average 0.0463
+  entropy third 3, mean T: Sinkhorn 0.0883, halfway 0.0567, γ = 0.75 0.0362, γ = 0.9 0.0253, Bethe 0.0274, corrected Sinkhorn 0.0372, average 0.0237
+
+bands, n = 100
+                             T   T > 0.1  log loss  log error  calibr.  zeros       ms
+  Sinkhorn              0.1442    76.9 %    0.0959     2.5569   0.0021      0     9.51
+  halfway               0.0913    48.2 %    0.0462     2.0939   0.0013      0    59.74
+  γ = 0.75              0.0556     0.6 %    0.0206     1.6845   0.0007      0   101.79
+  γ = 0.9               0.0380     0.0 %    0.0171     1.4582   0.0003      0   185.20
+  Bethe                 0.0453     0.1 %    0.1846     2.3252   0.0005   4535   380.52
+  corrected Sinkhorn    0.0678    16.5 %    0.0301     1.6922   0.0010      0    41.38
+  average               0.0398     0.0 %    0.0130     1.5162   0.0004      0   412.40
+  entropy third 1, mean T: Sinkhorn 0.1655, halfway 0.0951, γ = 0.75 0.0486, γ = 0.9 0.0332, Bethe 0.0572, corrected Sinkhorn 0.0754, average 0.0385
+  entropy third 2, mean T: Sinkhorn 0.1826, halfway 0.1221, γ = 0.75 0.0784, γ = 0.9 0.0506, Bethe 0.0502, corrected Sinkhorn 0.0932, average 0.0542
+  entropy third 3, mean T: Sinkhorn 0.0842, halfway 0.0567, γ = 0.75 0.0398, γ = 0.9 0.0302, Bethe 0.0284, corrected Sinkhorn 0.0347, average 0.0267

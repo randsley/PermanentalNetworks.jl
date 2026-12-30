@@ -1,0 +1,23 @@
+Mechanism experiment, planted effects (no contagion simulated), 2026-12-29T20:27:35.148
+Protocol: dev/plans/contagion-mechanism.md; settings: experiments/mechanism/settings.jl
+Training sets 1200, test sets 800
+Synthetic networks and saved values of log Zλ from experiments/contagion/results; no external data.
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+PermanentalNetworks: 0.1.0-DEV, commit 7f7b23fbb5883d61406d1f0fc8d6ec7d91bf46f7, DIRTY (3 changed or untracked paths)
+MatrixPermanents: 0.2.2, registered, git-tree-sha1 37e87efedea1681232f3f70b18b65a9db71fbedd
