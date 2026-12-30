@@ -100,8 +100,8 @@ These results have no verdict. The mean T of each method on the test matrices:
 * Five sparse matrices of the 4,500 were left out, because Bethe did not converge.
 * The verdict is on this score, this predictor and this tuning. Tuning on more kinds of matrices might do better; that
   was not tested.
-* The advantage of corrected Sinkhorn was noticed, not predicted. Whether it is a good default needs its
-  own test, planned in advance.
+* The advantage of corrected Sinkhorn was noticed, not predicted. A [later study](averaged.md) tested its average with
+  Bethe as a default.
 
 ## Data and code
 

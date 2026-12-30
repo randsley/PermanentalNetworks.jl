@@ -25,6 +25,7 @@ makedocs(;
             "Contagion" => "experiments/contagion.md",
             "Contagion: what log Zλ captures" => "experiments/mechanism.md",
             "Assignment probabilities" => "experiments/assignment.md",
+            "A safer default for marginals?" => "experiments/averaged.md",
         ],
         "Theory" => "theory.md",
         "API" => "api.md",

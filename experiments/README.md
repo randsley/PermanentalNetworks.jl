@@ -121,7 +121,8 @@ An interrupted main run goes on with `generate.jl <date>-main`.
 Is the average of Bethe and corrected Sinkhorn, or fractional belief propagation with γ = 0.9, a safer default than
 Bethe for marginals? Tested on four new kinds of matrices. The protocol is `dev/plans/averaged-marginals.md`.
 **Result (30 December 2026):** both are safer than Bethe at no price, and the average does not beat γ = 0.9,
-so the protocol proposes γ = 0.9. The report is `averaged/results/2026-12-30-main-report.txt`.
+so the protocol proposes γ = 0.9. The report is `averaged/results/2026-12-30-main-report.txt`, and the write-up
+`docs/src/experiments/averaged.md`.
 
 ```
 julia --project=experiments -t auto experiments/averaged/test/runtests.jl      # known answers

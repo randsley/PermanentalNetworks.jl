@@ -50,5 +50,7 @@ true
   prediction simpler measures account for.
 * [When can approximate assignment probabilities be trusted?](experiments/assignment.md): a warning
   for when the Bethe approximation is wrong, which failed its test.
+* [A safer default for marginals?](experiments/averaged.md): two replacements for Bethe's marginals, tested
+  on new kinds of matrices.
 
 See [Theory](theory.md) for the identities behind each function.
