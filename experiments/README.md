@@ -93,7 +93,8 @@ a negative answer: almost all that can be settled is two firms cancelling mutual
 When can approximate assignment probabilities be trusted? Does a score computed without the exact
 answer tell when the Bethe approximation is wrong, on kinds of matrices it was not tuned on? The
 protocol is `dev/plans/assignment-marginals.md`. **Result (30 December 2026): no.** The report is
-`assignment/results/2026-12-30-main-report.txt`.
+`assignment/results/2026-12-30-main-report.txt`, and the write-up
+`docs/src/experiments/assignment.md`.
 
 ```
 julia --project=experiments -t auto experiments/assignment/test/runtests.jl    # known answers
@@ -111,5 +112,6 @@ julia --project=experiments -t auto experiments/assignment/analyse.jl experiment
 | `scores.jl` | error measures, and the scores computed without the exact answer |
 | `bose.jl` | snapshots of trapped bosons, whose average marginals are known at any size |
 | `analysis.jl`, `report.jl` | the predictor, the three decisions, and the report, controls first |
+| `explore.jl` | figures chosen after the results were seen; no verdict rests on them |
 
 An interrupted main run goes on with `generate.jl <date>-main`.

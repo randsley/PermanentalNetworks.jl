@@ -48,5 +48,7 @@ true
   synthetic networks, with the protocol fixed in advance.
 * [What does log Zλ capture about contagion?](experiments/mechanism.md): how much of that
   prediction simpler measures account for.
+* [When can approximate assignment probabilities be trusted?](experiments/assignment.md): a warning
+  for when the Bethe approximation is wrong, which failed its test.
 
 See [Theory](theory.md) for the identities behind each function.

@@ -40,7 +40,7 @@ julia> exp(m.logZ) ≈ 3, occupancy(m) ≈ 4/3
 ```
 
 The [documentation](https://randsley.github.io/PermanentalNetworks.jl/dev/) has tutorials, the
-theory behind every function, and two experiments whose protocols were fixed in advance.
+theory behind every function, and four experiments whose protocols were fixed in advance.
 
 ## Dependency on MatrixPermanents.jl
 

@@ -24,6 +24,7 @@ makedocs(;
             "Unmatched pairs" => "experiments/exchange.md",
             "Contagion" => "experiments/contagion.md",
             "Contagion: what log Zλ captures" => "experiments/mechanism.md",
+            "Assignment probabilities" => "experiments/assignment.md",
         ],
         "Theory" => "theory.md",
         "API" => "api.md",
