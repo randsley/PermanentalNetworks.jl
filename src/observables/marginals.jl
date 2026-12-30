@@ -139,14 +139,14 @@ end
 
 # The Bethe beliefs, once they have converged. Belief propagation can stall when pairs of vertices
 # are nearly separate and nearly balanced; more sweeps settle most of those cases.
-const _BETHE_RETRY = 100_000                 # sweeps; the default is 10_000
+const _BETHE_SWEEPS = (10_000, 100_000)      # at most, at first and in the second attempt
 
-function _bethe_marginals(M::Matrix{Float64})
-    b = bethe_permanent(M)
-    b.converged || (b = bethe_permanent(M; maxiter = _BETHE_RETRY))
+function _bethe_marginals(M::Matrix{Float64}; sweeps = _BETHE_SWEEPS)
+    b = bethe_permanent(M; maxiter = sweeps[1])
+    b.converged || (b = bethe_permanent(M; maxiter = sweeps[2]))
     b.converged && return Matrix{Float64}(b.beliefs)
     throw(ArgumentError(
-        "the Bethe approximation did not converge in $_BETHE_RETRY sweeps (its row and column " *
+        "the Bethe approximation did not converge in $(sweeps[2]) sweeps (its row and column " *
         "sums are off by up to $(b.residual), and log Bethe is certified only to within $(b.gap)), so " *
         "its marginals are not returned; use method = :fractional or :sis"))
 end
