@@ -92,7 +92,8 @@ a negative answer: almost all that can be settled is two firms cancelling mutual
 
 When can approximate assignment probabilities be trusted? Does a score computed without the exact
 answer tell when the Bethe approximation is wrong, on kinds of matrices it was not tuned on? The
-protocol is `dev/plans/assignment-marginals.md`. **Main run not done yet.**
+protocol is `dev/plans/assignment-marginals.md`. **Result (30 December 2026): no.** The report is
+`assignment/results/2026-12-30-main-report.txt`.
 
 ```
 julia --project=experiments -t auto experiments/assignment/test/runtests.jl    # known answers

@@ -1,0 +1,87 @@
+Matrices: tuning 1600 of 1600, test 4495 of 4500
+
+== Control: G shuffled within family and size; it must give no gain
+median gain 0.142 %, largest 2.64 %, of 20
+
+== Decision 1: does G add to the baseline, on the unseen families?
+gain -4.86 % [-13.2, 3.26]: not_established
+  clusters: 39.2 %
+  sparse: 50.5 %
+  fourcycles: -99.0 %
+
+== Decision 2: is the warning usable, on every unseen family?
+  clusters    wrong 152, right 748 | caught 82.2 %, false alarms 3.5 %: not_usable
+  sparse      wrong 293, right 602 | caught 97.6 %, false alarms 33.1 %: not_usable
+  fourcycles  wrong 675, right 225 | caught 64.6 %, false alarms 0.0 %: not_usable
+overall: not_usable; threshold on predicted T 0.0446
+
+== Decision 3: is the warning contradicted at large N?
+  N = 40  t = 0.6 | bias of Bethe 0.00722 (standard error 0.00114), predicted T 0.0167
+  N = 40  t = 1.0 | bias of Bethe 0.0715 (standard error 0.00112), predicted T 0.0763
+  N = 40  t = 1.4 | bias of Bethe 0.0452 (standard error 0.000381), predicted T 0.0447
+  N = 80  t = 0.6 | bias of Bethe 0.006 (standard error 0.000758), predicted T 0.012
+  N = 80  t = 1.0 | bias of Bethe 0.0662 (standard error 0.000866), predicted T 0.0805
+  N = 80  t = 1.4 | bias of Bethe 0.046 (standard error 0.000266), predicted T 0.0489
+  N = 150 t = 0.6 | bias of Bethe 0.00725 (standard error 0.000528), predicted T 0.00887
+  N = 150 t = 1.0 | bias of Bethe 0.065 (standard error 0.000637), predicted T 0.0854
+  N = 150 t = 1.4 | bias of Bethe 0.0463 (standard error 0.0002), predicted T 0.0525
+overall: not_contradicted; predicted log T is turned into T with a factor 1.08
+
+== N = 12, where T is known: Bethe's bias, its mean T, and the mean predicted T
+  t = 0.6: 0.0228, 0.0368, 0.0362
+  t = 1.0: 0.0825, 0.0834, 0.0721
+  t = 1.4: 0.0442, 0.0443, 0.0392
+
+== Secondary, no verdict: mean errors by method on the test matrices
+  gaussian   T           sinkhorn 0.124, bethe 0.0431, halfway 0.0686, corrected 0.0515 | best: bethe
+  gaussian   logloss     sinkhorn 0.0748, bethe 0.507, halfway 0.028, corrected 0.0181 | best: corrected
+  gaussian   logabs      sinkhorn 2.3, bethe 3.65, halfway 1.81, corrected 1.57 | best: corrected
+  gaussian   calibration sinkhorn 0.0189, bethe 0.00783, halfway 0.0104, corrected 0.00756 | best: corrected
+  points     T           sinkhorn 0.0941, bethe 0.0521, halfway 0.0526, corrected 0.0328 | best: corrected
+  points     logloss     sinkhorn 0.0437, bethe 0.319, halfway 0.0171, corrected 0.00675 | best: corrected
+  points     logabs      sinkhorn 1.98, bethe 1.93, halfway 1.71, corrected 1.35 | best: corrected
+  points     calibration sinkhorn 0.0143, bethe 0.00858, halfway 0.00802, corrected 0.00477 | best: corrected
+  clusters   T           sinkhorn 0.0538, bethe 0.0301, halfway 0.0335, corrected 0.0181 | best: corrected
+  clusters   logloss     sinkhorn 0.0169, bethe 0.0662, halfway 0.00846, corrected 0.00272 | best: corrected
+  clusters   logabs      sinkhorn 1.24, bethe 1.07, halfway 1.16, corrected 0.946 | best: corrected
+  clusters   calibration sinkhorn 0.00774, bethe 0.00461, halfway 0.00487, corrected 0.00249 | best: corrected
+  sparse     T           sinkhorn 0.133, bethe 0.0483, halfway 0.0721, corrected 0.0558 | best: bethe
+  sparse     logloss     sinkhorn 0.0865, bethe 0.463, halfway 0.0325, corrected 0.0217 | best: corrected
+  sparse     logabs      sinkhorn 2.62, bethe 4.62, halfway 2.02, corrected 1.72 | best: corrected
+  sparse     calibration sinkhorn 0.02, bethe 0.00862, halfway 0.0107, corrected 0.00811 | best: corrected
+  fourcycles T           sinkhorn 0.105, bethe 0.145, halfway 0.067, corrected 0.0365 | best: corrected
+  fourcycles logloss     sinkhorn 0.0579, bethe 1.65, halfway 0.0348, corrected 0.00949 | best: corrected
+  fourcycles logabs      sinkhorn 4.18, bethe 4.91, halfway 4.0, corrected 3.7 | best: corrected
+  fourcycles calibration sinkhorn 0.0183, bethe 0.0259, halfway 0.0117, corrected 0.0063 | best: corrected
+
+Estimates of 0 where P > 0: sinkhorn 0, bethe 4414, halfway 0, corrected 0; matrices where the raw corrected form is negative somewhere: 60.2 %
+Rank correlation with Bethe's T on the unseen families:
+  clusters   G 0.954, SB 0.89, H -0.84, four 0.859
+  sparse     G 0.919, SB 0.848, H -0.295, four 0.328
+  fourcycles G 0.936, SB 0.963, H -0.862, four 0.886
+
+== Large blocks: mean T by method
+  2 blocks, n = 12  sinkhorn 0.0185, bethe 0.00939, halfway 0.0139, corrected 0.0042
+  2 blocks, n = 24  sinkhorn 0.00881, bethe 0.00492, halfway 0.00688, corrected 0.00155
+  2 blocks, n = 50  sinkhorn 0.0055, bethe 0.00266, halfway 0.00408, corrected 0.000526
+  2 blocks, n = 100 sinkhorn 0.00194, bethe 0.000979, halfway 0.00146, corrected 0.000111
+  2 blocks, n = 200 sinkhorn 0.00104, bethe 0.000516, halfway 0.000778, corrected 3.6e-5
+  3 blocks, n = 12  sinkhorn 0.0272, bethe 0.0111, halfway 0.0191, corrected 0.00605
+  3 blocks, n = 24  sinkhorn 0.0195, bethe 0.00993, halfway 0.0146, corrected 0.00349
+  3 blocks, n = 50  sinkhorn 0.00761, bethe 0.00381, halfway 0.0057, corrected 0.000771
+  3 blocks, n = 100 sinkhorn 0.00332, bethe 0.00159, halfway 0.00245, corrected 0.000196
+  3 blocks, n = 200 sinkhorn 0.00234, bethe 0.00137, halfway 0.00185, corrected 0.000132
+
+== Large N: bias of each method against N (tr P̂ / N), and of Bethe's condensate share
+  t = 0.6, N = 12  sinkhorn -0.105, bethe 0.025, halfway -0.0584, corrected -0.0371 | condensate 0.0118 of 0.447
+  t = 0.6, N = 40  sinkhorn -0.0669, bethe 0.00722, halfway -0.0378, corrected -0.0217 | condensate 0.0365 of 0.526
+  t = 0.6, N = 80  sinkhorn -0.0539, bethe 0.006, halfway -0.03, corrected -0.0174 | condensate 0.0338 of 0.577
+  t = 0.6, N = 150 sinkhorn -0.0452, bethe 0.00725, halfway -0.0242, corrected -0.0141 | condensate 0.0285 of 0.616
+  t = 1.0, N = 12  sinkhorn -0.106, bethe 0.0852, halfway -0.0306, corrected -0.0233 | condensate -0.0145 of 0.0831
+  t = 1.0, N = 40  sinkhorn -0.116, bethe 0.0715, halfway -0.0444, corrected -0.0305 | condensate 0.0052 of 0.042
+  t = 1.0, N = 80  sinkhorn -0.119, bethe 0.0662, halfway -0.0481, corrected -0.033 | condensate 0.0145 of 0.0278
+  t = 1.0, N = 150 sinkhorn -0.119, bethe 0.065, halfway -0.0487, corrected -0.0331 | condensate 0.0184 of 0.019
+  t = 1.4, N = 12  sinkhorn -0.0585, bethe 0.0432, halfway -0.00881, corrected -0.0115 | condensate -0.00415 of 0.0278
+  t = 1.4, N = 40  sinkhorn -0.0624, bethe 0.0452, halfway -0.011, corrected -0.0116 | condensate -0.00138 of 0.0105
+  t = 1.4, N = 80  sinkhorn -0.0641, bethe 0.046, halfway -0.012, corrected -0.0121 | condensate -0.00091 of 0.00581
+  t = 1.4, N = 150 sinkhorn -0.0641, bethe 0.0463, halfway -0.012, corrected -0.0119 | condensate -0.000423 of 0.00334

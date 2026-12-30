@@ -1,0 +1,21 @@
+Assignment study, main run, 2026-12-30T12:36:37.883
+Protocol: dev/plans/assignment-marginals.md; settings: experiments/assignment/settings.jl
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+MatrixPermanents: 0.2.3, registered, git-tree-sha1 b4bafc35ebe113a47c4db02372f8c344d4405c21
+PermanentalNetworks: 0.1.0-DEV, commit c6d284f275e4662a6c614e05c5f63b7d8153636c, clean
