@@ -107,7 +107,7 @@ end
     b = marginals(A; λ = 1.0, method = :sis, seed = 3, nsamples = 500)
     @test a.P == b.P && a.logZ === b.logZ
     @test marginals(A; λ = 1.0, maxwork = 1, seed = 1, nsamples = 500).method === :sis
-    @test marginals(A; λ = 1.0, maxwork = 1, allow_random = false).method === :bethe
+    @test marginals(A; λ = 1.0, maxwork = 1, allow_random = false).method === :fractional
     @test_throws ArgumentError marginals(A; λ = 1.0, method = :sis, nruns = 1)
     @testset ":auto prices the minors, not the permanent" begin
         work = PermanentalNetworks._minors_work
@@ -137,13 +137,12 @@ end
     @test m.method === :bethe && !m.exact
     # Diagonal from another solver (accelerated message passing, experiments/assignment/bethe.jl).
     @test diag(m.P) ≈ [0.007416655, 0.000309628, 5.5580e-5, 3.9053e-5, 2.2011e-5, 2.3777e-5] atol = 1e-6
-    for kw in ((; method = :bethe), (; maxwork = 1, allow_random = false))
-        err = try
-            marginals(stuck - I; λ = 1.0, kw...)
-        catch e
-            e
-        end
-        @test err isa ArgumentError && occursin("did not converge", err.msg) && occursin(":sis", err.msg)
+    err = try
+        marginals(stuck - I; λ = 1.0, method = :bethe)
+    catch e
+        e
     end
+    @test err isa ArgumentError && occursin("did not converge", err.msg) && occursin(":sis", err.msg)
+    @test marginals(stuck - I; λ = 1.0, maxwork = 1, allow_random = false).method === :fractional
     @test marginals(stuck - I; λ = 1.0, method = :sis, seed = 1, nsamples = 100).method === :sis
 end

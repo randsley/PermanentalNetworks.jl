@@ -410,6 +410,9 @@ weights ``A_{ij}A_{ji}``.
   *Linear Algebra Appl.* 38, 273–288.
 * R. L. Mann (2026). Fast algorithms for permanents of permutationally-dominant
   matrices. arXiv:2611.33485.
+* M. Chertkov, A. B. Yedidia (2013). Approximating the permanent with fractional belief
+  propagation. *J. Machine Learning Research* 14, 2029–2066.
+  <https://www.jmlr.org/papers/v14/chertkov13a.html>
 * P. O. Vontobel (2013). The Bethe permanent of a nonnegative matrix. *IEEE Trans.
   Inf. Theory* 59(3), 1866–1901.
 * T. Miao, Y. Yin (2026). Sampling matchings in near-linear time. arXiv:2609.21936.

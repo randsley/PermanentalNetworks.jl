@@ -5,8 +5,8 @@ When a matrix is too large for exact marginals, the package offers the [Bethe ap
 kinds of matrices.
 
 **Both are safer than Bethe, at no price in mean error.** The simpler one, fractional belief propagation with γ = 0.9,
-was also the more accurate, so it is the one the study proposes. The package has not been changed: its `:bethe` marginals are
-still Bethe's.
+was also the more accurate, so it is the one the study proposes. From version 0.2.0 it is `marginals(A; λ, method = :fractional)`,
+and `:auto` uses it when it may not sample.
 
 !!! warning "Synthetic matrices only"
     Every matrix here was generated. Beyond n = 20 only banded matrices were tested.

@@ -2,6 +2,11 @@
 
 ## Planned for v0.2.0
 
+* **Changed: `marginals` with `method = :auto` and `allow_random = false`** now falls back on
+  `:fractional`, not `:bethe`, where exact marginals are too much work. `method = :bethe` gives the
+  old result. `:auto` still samples when it may, and `logpartition` still uses Bethe.
+* **`marginals(A; λ, method = :fractional)`**: fractional belief propagation with γ = 0.9 (Chertkov and
+  Yedidia 2013). In a planned test on synthetic matrices it was safer than Bethe at no higher mean error.
 * **`susceptibility(A; λ)`**: the covariance of the vertices' activity, which is how each
   vertex's occupancy responds to another vertex's own `λ`. Exact, for small networks.
 * **`cycle_lengths(A; λ)`**: the expected number of cycles of each length, and each vertex's

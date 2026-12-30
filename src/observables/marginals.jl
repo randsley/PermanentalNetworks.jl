@@ -11,11 +11,12 @@ The result of [`marginals`](@ref). Fields:
   self-loops, idle or on its loop). `P` is doubly stochastic.
 * `logZ`: ``\\log Z_λ``, from `partition`.
 * `method`: how `P` was computed: `:exact` (permanental minors), `:sis` (self-normalised
-  sequential importance sampling) or `:bethe` (the Bethe beliefs, an approximation).
+  sequential importance sampling), `:fractional` (fractional belief propagation) or
+  `:bethe` (the Bethe beliefs); the last two are approximations.
 * `regime`: `:exact`, or for approximate marginals the [`regime`](@ref) of `M`.
 * `exact::Bool`: whether `P` is exact (up to floating-point rounding).
 * `Pstderr`: for `:sis`, the standard error of each entry of `P`, from the spread
-  between independent runs; `nothing` otherwise (the Bethe error is a bias, not a
+  between independent runs; `nothing` otherwise (the error of `:fractional` and `:bethe` is a bias, not a
   sampling error).
 * `ess`: for `:sis`, the effective sample size summed over the runs; `NaN` otherwise.
 * `M`: the matrix ``I + λA`` (its diagonal is needed by [`vertex_deletion`](@ref) and
@@ -71,14 +72,24 @@ probability that ``i`` is idle.
   `exact = false`. Derived scores inherit their error. If belief propagation does not
   converge, it is run again with ten times the sweeps, and an error is thrown if that
   does not settle it.
+* `:fractional`: fractional belief propagation with ``γ = 0.9``, with `exact = false`: the
+  doubly stochastic ``β`` with ``β_{ij}(1 - β_{ij})^γ = x_i M_{ij} y_j`` for some ``x`` and
+  ``y``. ``γ = 0`` would be Sinkhorn scaling and ``γ = 1`` is Bethe. In a
+  [planned test](https://randsley.github.io/PermanentalNetworks.jl/dev/experiments/averaged/)
+  on synthetic matrices it avoided almost all of Bethe's large errors, and its mean error
+  was lower, or at most 0.002 higher, on every kind; beyond 20 vertices only banded matrices
+  were tested. Deterministic. The entries
+  are certified to within ``10^{-6}`` of this ``β`` (not of the exact marginals), or an
+  error is thrown. It works on dense matrices, in ``O(n^3)`` per iteration: seconds for a
+  strongly connected part of 500 vertices.
 * `:auto`: `:exact` when the work of the minors, ``\\sum_b n_b^2 2^{n_b - 1}`` over the
   strongly connected parts of sizes ``n_b``, is within `maxwork`, else `:sis` if
-  `allow_random`, else `:bethe`. This can be far more than the work of the permanent
+  `allow_random`, else `:fractional`. This can be far more than the work of the permanent
   alone, which also uses sparsity, so `P` can be sampled where `logpartition` is exact.
   Recomputing small entries is not counted in it.
 
-For `:exact` and `:bethe`, `logZ` and its provenance come from [`logpartition`](@ref)
-(exact with `:exact`; `:auto` for `:bethe`, with the given keywords, including `rtol`,
+For `:exact`, `:fractional` and `:bethe`, `logZ` and its provenance come from [`logpartition`](@ref)
+(exact with `:exact`; `:auto` for the other two, with the given keywords, including `rtol`,
 which nothing else uses), so it can be exact when `P` is approximate.
 
 # Examples
@@ -101,12 +112,12 @@ function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork:
                    rtol::Union{Nothing, Real} = nothing, selfloops::Bool = false)
     validate_adjacency(A; selfloops)
     _check_lambda(λ)
-    method in (:auto, :exact, :sis, :bethe) || throw(ArgumentError(
-        "unknown method :$method for marginals; use :auto, :exact, :sis or :bethe"))
+    method in (:auto, :exact, :sis, :fractional, :bethe) || throw(ArgumentError(
+        "unknown method :$method for marginals; use :auto, :exact, :sis, :fractional or :bethe"))
     M = _build_M(A, λ)
     Md = _dense(M)
     if method === :auto
-        method = _minors_work(Md) <= maxwork ? :exact : allow_random ? :sis : :bethe
+        method = _minors_work(Md) <= maxwork ? :exact : allow_random ? :sis : :fractional
     end
     if method === :exact
         P = _exact_marginals(Md)
@@ -118,11 +129,12 @@ function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork:
         return MarginalResult(P, part.logZ, :sis, first(regime(A; λ, selfloops)), false, Pse, ess,
                               M, λ, part)
     end
-    P = _bethe_marginals(Matrix{Float64}(Md))
+    P = method === :fractional ? _fractional_marginals(Matrix{Float64}(log.(Md)), _scc(Md)) :
+        _bethe_marginals(Matrix{Float64}(Md))
     part = logpartition(A; λ, method = :auto, rtol, maxwork, allow_random, seed, proposal,
                         selfloops)
     reg, _ = regime(A; λ, selfloops)
-    return MarginalResult(P, part.logZ, :bethe, reg, false, nothing, NaN, M, λ, part)
+    return MarginalResult(P, part.logZ, method, reg, false, nothing, NaN, M, λ, part)
 end
 
 # The Bethe beliefs, once they have converged. Belief propagation can stall when pairs of vertices
@@ -136,7 +148,7 @@ function _bethe_marginals(M::Matrix{Float64})
     throw(ArgumentError(
         "the Bethe approximation did not converge in $_BETHE_RETRY sweeps (its row and column " *
         "sums are off by up to $(b.residual), and log Bethe is certified only to within $(b.gap)), so " *
-        "its marginals are not returned; use method = :sis"))
+        "its marginals are not returned; use method = :fractional or :sis"))
 end
 
 # The work of `permanent_minors`: one pass over the subsets of columns of each fully
@@ -160,7 +172,7 @@ function _sis_marginals(M::Matrix{Float64}, λ, nsamples::Integer, nruns::Intege
     for e in runs
         e.marginals === nothing && throw(ArgumentError(
             "sequential importance sampling completed no configuration (status " *
-            ":$(e.status)); increase nsamples or use method = :bethe"))
+            ":$(e.status)); increase nsamples or use method = :fractional"))
     end
     P = sum(e.marginals for e in runs) ./ nruns
     Pse = sqrt.(sum((e.marginals .- P) .^ 2 for e in runs) ./ (nruns - 1) ./ nruns)

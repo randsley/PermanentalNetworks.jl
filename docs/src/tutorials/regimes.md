@@ -138,8 +138,8 @@ several seeds:
  for seed in 1:4]
 ```
 
-With `allow_random = false` nothing is sampled, and `:auto` uses the Bethe approximation
-where it can't be exact.
+With `allow_random = false` nothing is sampled, and [`logpartition`](@ref) uses the Bethe
+approximation where it can't be exact.
 
 ## Marginals
 
@@ -155,6 +155,27 @@ julia> q = marginals(A; λ = 1, method = :sis, seed = 1, nsamples = 2_000);
 julia> q.exact, maximum(abs, q.P - P) < 0.03
 (false, true)
 ```
+
+Sampling is the more accurate choice, but slow on large networks. With
+`method = :fractional` nothing is sampled: it is fractional belief propagation with ``γ = 0.9``, a compromise between
+Sinkhorn scaling and the Bethe approximation. `:auto` uses it when `allow_random = false`:
+
+```jldoctest regimes
+julia> f = marginals(A; λ = 1, method = :fractional);
+
+julia> f.exact, f.Pstderr === nothing
+(false, true)
+
+julia> marginals(A; λ = 1, maxwork = 1, allow_random = false).P == f.P
+true
+```
+
+Its error is a bias, and nothing in the result says how large it is. A
+[test on synthetic matrices](../experiments/averaged.md) found it safer than `:bethe`, with these limits:
+
+* beyond 20 vertices, only banded matrices were tested;
+* it can still be far off where two ways of closing nearly separate 4-cycles are almost equally likely;
+* very small probabilities can be off by a large factor.
 
 Everything derived from approximate marginals, such as [`vertex_deletion`](@ref) or
 [`configuration_entropy`](@ref), inherits their error. Check `m.exact` before reporting a derived score

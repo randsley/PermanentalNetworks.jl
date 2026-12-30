@@ -33,6 +33,7 @@ export relaxation_gap, clearing_comparison
 include("core/validation.jl")
 include("core/rng.jl")
 include("partition/logpartition.jl")
+include("partition/fractional.jl")
 include("observables/marginals.jl")
 include("observables/derived.jl")
 include("observables/susceptibility.jl")

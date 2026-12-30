@@ -68,7 +68,7 @@
         @test all(abs.(sum(m.P; dims = 2) .- 1) .<= 1e-6)
         e = marginals(A; λ = 1.0, method = :exact)
         @test maximum(abs.(m.P - e.P)) < 0.2
-        @test marginals(A; λ = 1.0, maxwork = 1, allow_random = false).method === :bethe
+        @test marginals(A; λ = 1.0, maxwork = 1, allow_random = false).method === :fractional
         @test m.Pstderr === nothing && isnan(m.ess)
     end
 end
