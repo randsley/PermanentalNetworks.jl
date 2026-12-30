@@ -1,6 +1,9 @@
 # News
 
-## Unreleased
+## v0.1.0
+
+First registered release. Needs MatrixPermanents.jl 0.2.3 or later in 0.2.x, whose Bethe marginals are
+corrected: 0.2.2 could report convergence too early.
 
 ### Changed after an audit of the API (29 December 2026)
 
@@ -31,6 +34,14 @@
 
 ### New
 
+* **Assignment probabilities study.** A score computed without the exact answer was meant to tell when the
+  Bethe approximation of assignment probabilities is wrong. It failed its test: not usable on any of three
+  kinds of matrices it was not tuned on. Protocol, code and data are in `dev/plans/assignment-marginals.md`
+  and `experiments/assignment`.
+* **Contagion mechanism experiment.** Most of what `log Zλ / n` adds to the prediction of contagion is in
+  simpler quantities. Beyond counts of short cycles and other measures, a gain is not established (1.2 %,
+  95 % interval −0.2 to 2.5). Protocol, code and data are in `dev/plans/contagion-mechanism.md` and
+  `experiments/mechanism`.
 * **Contagion experiment (Phase 5).** On synthetic networks, `log Zλ / n` improves the
   prediction of how much of a network stays infected in simulated SIS contagion, beyond 11
   established measures (squared error 30.4 % lower, 95 % interval 27.5 to 33.3). Protocol,
@@ -120,11 +131,7 @@
 
 ### Differences from the implementation plan
 
-* ExchangeClearing.jl is a weak dependency from Phase 4. Pkg does not allow `[sources]`
-  for weak dependencies, so the test and documentation environments take it from
-  GitHub (`[sources]` there). On Julia 1.10, Pkg cannot add a URL-tracked test
-  dependency that shares dependencies with the package, so CI on 1.10 skips the
-  extension's tests (recorded as skipped); they run on every later version.
+* ExchangeClearing.jl is a weak dependency from Phase 4.
 * `ExchangePool` takes a `nondirected` keyword only to refuse non-directed donors.
 * `clearing_comparison` reports the uncapped `pᵢᵢ`, and the capped one with
   `capped = true`, next to the optimal clearing's `matched`; without ExchangeClearing.jl
@@ -159,5 +166,5 @@
   and needs `semantics`, as `snapshot` does.
 * The Graphs.jl methods refuse undirected graphs unless `both_directions = true`, and
   need `weight`; no weights are read from weighted graph types.
-* The plan's interim exact-only paths were not needed: MatrixPermanents.jl 0.2.1, in the
-  General registry, has all the kernels.
+* The plan's interim exact-only paths were not needed: MatrixPermanents.jl, in the General
+  registry, has all the kernels since 0.2.1.

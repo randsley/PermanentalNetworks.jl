@@ -15,6 +15,8 @@ authors:
     email: nigel.randsley@protonmail.com
 repository-code: "https://github.com/randsley/PermanentalNetworks.jl"
 license: MIT
+version: 0.1.0
+date-released: 2026-12-30
 keywords:
   - permanent
   - networks

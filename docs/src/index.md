@@ -1,6 +1,6 @@
 # PermanentalNetworks.jl
 
-*Pre-release: API will change.*
+*Early release (0.x): the API may change between minor versions.*
 
 PermanentalNetworks.jl computes and interprets the cycle-cover partition function of
 weighted directed networks. For a non-negative ``n × n`` adjacency matrix ``A`` and
