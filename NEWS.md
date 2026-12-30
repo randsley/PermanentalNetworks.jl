@@ -1,5 +1,11 @@
 # News
 
+## Unreleased (planned for v0.1.1)
+
+* **Fixed: unconverged Bethe marginals were returned without notice.** `marginals` with
+  `method = :bethe`, or `:auto` with `allow_random = false`, now runs belief propagation again
+  with ten times the sweeps if it has not converged, and throws an error if that fails too.
+
 ## v0.1.0
 
 First registered release. Needs MatrixPermanents.jl 0.2.3 or later in 0.2.x, whose Bethe marginals are

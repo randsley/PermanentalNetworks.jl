@@ -68,7 +68,9 @@ probability that ``i`` is idle.
   bracket sets `partition.status`. `proposal` is passed on (`:bp` or `:sinkhorn`).
   Self-normalised estimates carry a bias of order ``1/\\text{nsamples}``.
 * `:bethe`: the beliefs of the Bethe approximation (`bethe_permanent`), with
-  `exact = false`. Derived scores inherit their error.
+  `exact = false`. Derived scores inherit their error. If belief propagation does not
+  converge, it is run again with ten times the sweeps, and an error is thrown if that
+  does not settle it.
 * `:auto`: `:exact` when the work of the minors, ``\\sum_b n_b^2 2^{n_b - 1}`` over the
   strongly connected parts of sizes ``n_b``, is within `maxwork`, else `:sis` if
   `allow_random`, else `:bethe`. This can be far more than the work of the permanent
@@ -116,11 +118,25 @@ function marginals(A::AbstractMatrix; λ::Real, method::Symbol = :auto, maxwork:
         return MarginalResult(P, part.logZ, :sis, first(regime(A; λ, selfloops)), false, Pse, ess,
                               M, λ, part)
     end
-    b = bethe_permanent(Matrix{Float64}(Md))
+    P = _bethe_marginals(Matrix{Float64}(Md))
     part = logpartition(A; λ, method = :auto, rtol, maxwork, allow_random, seed, proposal,
                         selfloops)
     reg, _ = regime(A; λ, selfloops)
-    return MarginalResult(copy(b.beliefs), part.logZ, :bethe, reg, false, nothing, NaN, M, λ, part)
+    return MarginalResult(P, part.logZ, :bethe, reg, false, nothing, NaN, M, λ, part)
+end
+
+# The Bethe beliefs, once they have converged. Belief propagation can stall when pairs of vertices
+# are nearly separate and nearly balanced; more sweeps settle most of those cases.
+const _BETHE_RETRY = 100_000                 # sweeps; the default is 10_000
+
+function _bethe_marginals(M::Matrix{Float64})
+    b = bethe_permanent(M)
+    b.converged || (b = bethe_permanent(M; maxiter = _BETHE_RETRY))
+    b.converged && return Matrix{Float64}(b.beliefs)
+    throw(ArgumentError(
+        "the Bethe approximation did not converge in $_BETHE_RETRY sweeps (its row and column " *
+        "sums are off by up to $(b.residual), and log Bethe is certified only to within $(b.gap)), so " *
+        "its marginals are not returned; use method = :sis"))
 end
 
 # The work of `permanent_minors`: one pass over the subsets of columns of each fully
