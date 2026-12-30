@@ -140,3 +140,14 @@ package by up to 0.009, so the tolerance above is not met yet. The spread after 
 
 **Limits.** One kind of matrix, with strong geometric structure. The predictor includes n and is
 extrapolated from n ≤ 12 to 150, which is part of what is tested.
+
+## Amendment 2, 30 December 2026: the Bethe solver
+
+*Approved by the author on 30 December 2026, before any result of the study existed.*
+
+Message passing is accelerated (Anderson), with up to three attempts. Beyond amendment 1's conditions, a
+result needs a certified gap in log Bethe of at most 1e-5. If the full matrix fails, groups exchanging
+under 1e-7 of belief per row and column are solved apart, each certified, and must match the full solution
+within 1e-3. Remaining failures go to MatrixPermanents 0.2.3, which fixes an error found while preparing
+this study. While tuning, the average diagonal of Bethe's marginals was seen for four matrices (N = 150,
+t = 1.4), without comparison to the exact value. No decision or mark changes.

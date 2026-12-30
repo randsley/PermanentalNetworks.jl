@@ -87,3 +87,16 @@ Networks, simulation and bootstrap are those of `contagion/`.
 Would cycle covers help to clear invoices between firms? A feasibility check on real invoices, with
 a negative answer: almost all that can be settled is two firms cancelling mutual debts. See
 `clearing/README.md`.
+
+## assignment
+
+When can approximate assignment probabilities be trusted? The protocol is
+`dev/plans/assignment-marginals.md`. **Not run yet**: only the Bethe solver exists so far.
+
+```
+julia --project=experiments -t auto experiments/assignment/test/runtests.jl    # known answers
+```
+
+| File | Contents |
+|:--|:--|
+| `bethe.jl` | Bethe marginals by accelerated message passing, certified; `bethe_permanent` as fallback |
