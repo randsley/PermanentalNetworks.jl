@@ -90,13 +90,25 @@ a negative answer: almost all that can be settled is two firms cancelling mutual
 
 ## assignment
 
-When can approximate assignment probabilities be trusted? The protocol is
-`dev/plans/assignment-marginals.md`. **Not run yet**: only the Bethe solver exists so far.
+When can approximate assignment probabilities be trusted? Does a score computed without the exact
+answer tell when the Bethe approximation is wrong, on kinds of matrices it was not tuned on? The
+protocol is `dev/plans/assignment-marginals.md`. **Main run not done yet.**
 
 ```
 julia --project=experiments -t auto experiments/assignment/test/runtests.jl    # known answers
+julia --project=experiments -t auto experiments/assignment/pilot.jl            # time, failures and counts only
+julia --project=experiments -t auto experiments/assignment/generate.jl         # committed code only; about an hour
+julia --project=experiments -t auto experiments/assignment/analyse.jl experiments/assignment/results/<date>-main
 ```
 
 | File | Contents |
 |:--|:--|
+| `families.jl` | the five kinds of matrices, at temperatures that cover the entropy range |
+| `exact.jl` | exact marginals to 20 rows, and of matrices of 2 or 3 blocks at any size |
 | `bethe.jl` | Bethe marginals by accelerated message passing, certified; `bethe_permanent` as fallback |
+| `methods.jl` | Sinkhorn, the halfway method and corrected Sinkhorn |
+| `scores.jl` | error measures, and the scores computed without the exact answer |
+| `bose.jl` | snapshots of trapped bosons, whose average marginals are known at any size |
+| `analysis.jl`, `report.jl` | the predictor, the three decisions, and the report, controls first |
+
+An interrupted main run goes on with `generate.jl <date>-main`.

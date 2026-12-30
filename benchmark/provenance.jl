@@ -17,7 +17,7 @@ function revision(mod::Module)
         catch
             error("cannot record the revision of $mod: $dir is not a readable git checkout")
         end
-        changes = readlines(`git -C $dir status --porcelain -- . :\(exclude\)benchmark/results :\(exclude\)experiments/exchange/results :\(exclude\)experiments/contagion/results :\(exclude\)experiments/mechanism/results`)
+        changes = readlines(`git -C $dir status --porcelain -- . :\(exclude\)benchmark/results :\(exclude\)experiments/exchange/results :\(exclude\)experiments/contagion/results :\(exclude\)experiments/mechanism/results :\(exclude\)experiments/assignment/results`)
         isempty(changes) && return "$(info.version), commit $head, clean"
         @warn "$mod has uncommitted changes: commit $head does not identify the code measured" changes
         return "$(info.version), commit $head, DIRTY ($(length(changes)) changed or untracked paths)"

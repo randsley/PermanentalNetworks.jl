@@ -151,3 +151,19 @@ under 1e-7 of belief per row and column are solved apart, each certified, and mu
 within 1e-3. Remaining failures go to MatrixPermanents 0.2.3, which fixes an error found while preparing
 this study. While tuning, the average diagonal of Bethe's marginals was seen for four matrices (N = 150,
 t = 1.4), without comparison to the exact value. No decision or mark changes.
+
+## Amendment 3, 30 December 2026, after the pilot: settings left open
+
+*Approved by the author on 30 December 2026, before the main run.* No error had been compared with any
+score. Numbers of matrices are unchanged. The pilot is in
+`experiments/assignment/results/2026-12-30-pilot.txt`.
+
+- **Temperature:** log weights are scaled to unit spread, and 1/temperature lies between 0.05 and 20.
+- **Floor:** errors and distances below 1e-6 count as 1e-6 before logarithms, because solver error lies
+  below that.
+- **Predictors:** ridge regression on log n and a full quadratic in the other scores, for the baseline and
+  the test model alike. Sinkhorn–Bethe distance and G enter as logarithms. n enters linearly, because two
+  tuning sizes cannot show a curve.
+- **Corrected Sinkhorn:** unlinked groups are treated separately. Up to 2,048-bit arithmetic is used where
+  double precision loses the answer.
+- **Family details** are in `families.jl`.

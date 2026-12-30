@@ -1,0 +1,64 @@
+Assignment study, pilot: time, failures and counts only, 2026-12-30T12:32:52.522
+Protocol: dev/plans/assignment-marginals.md; settings: experiments/assignment/settings.jl
+Synthetic matrices only; no external data.
+CPU: Apple M1 (8 logical cores)
+Julia threads: 8
+
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: macOS (arm64-apple-darwin27.2.0)
+  CPU: 8 × Apple M1
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, apple-m1)
+  GC: Built with stock GC
+Threads: 8 default, 1 interactive, 8 GC (on 8 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = auto
+
+MatrixPermanents: 0.2.3, registered, git-tree-sha1 b4bafc35ebe113a47c4db02372f8c344d4405c21
+PermanentalNetworks: 0.1.0-DEV, commit 1cbc728a1bc67fe98e0f50c43599a0f14fec8b98, DIRTY (16 changed or untracked paths)
+== The families, 20 matrices each. Counts are of matrices by Bethe's error T.
+gaussian    n = 8   T > 0.05:  5, at most: 15 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.00184, exact 1.93e-5 | at the ends of the temperature range 0
+gaussian    n = 12  T > 0.05:  8, at most: 12 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.0021, exact 0.000402 | at the ends of the temperature range 0
+gaussian    n = 16  T > 0.05:  2, at most: 18 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.00432, exact 0.0111 | at the ends of the temperature range 0
+points      n = 8   T > 0.05: 10, at most: 10 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.000993, exact 1.84e-5 | at the ends of the temperature range 0
+points      n = 12  T > 0.05:  5, at most: 15 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.002, exact 0.000779 | at the ends of the temperature range 0
+points      n = 16  T > 0.05:  5, at most: 15 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.0036, exact 0.0094 | at the ends of the temperature range 0
+clusters    n = 8   T > 0.05:  1, at most: 19 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.000935, exact 1.77e-5 | at the ends of the temperature range 0
+clusters    n = 12  T > 0.05:  7, at most: 13 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.00197, exact 0.000482 | at the ends of the temperature range 1
+clusters    n = 16  T > 0.05:  3, at most: 17 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.00279, exact 0.0115 | at the ends of the temperature range 0
+sparse      n = 8   T > 0.05:  7, at most: 13 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 20 | s per matrix: methods 0.00175, exact 2.0e-5 | at the ends of the temperature range 0
+sparse      n = 12  T > 0.05:  6, at most: 14 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 20 | s per matrix: methods 0.00997, exact 0.000386 | at the ends of the temperature range 0
+sparse      n = 16  T > 0.05:  3, at most: 17 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 20 | s per matrix: methods 0.00633, exact 0.00932 | at the ends of the temperature range 0
+fourcycles  n = 8   T > 0.05: 16, at most:  4 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.00147, exact 1.78e-5 | at the ends of the temperature range 0
+fourcycles  n = 12  T > 0.05: 15, at most:  5 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.00257, exact 0.000592 | at the ends of the temperature range 0
+fourcycles  n = 16  T > 0.05: 15, at most:  5 | T below 1.0e-6:  0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe by package 0 | s per matrix: methods 0.00477, exact 0.0107 | at the ends of the temperature range 0
+
+== Large blocks, 4 matrices each
+2 blocks, n = 12  | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.000263, exact 0.0333
+2 blocks, n = 24  | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.0008, exact 7.02e-6
+2 blocks, n = 50  | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.00517, exact 1.43e-5
+2 blocks, n = 100 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.0142, exact 3.13e-5
+2 blocks, n = 200 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.0514, exact 3.58e-5
+3 blocks, n = 12  | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.000397, exact 0.0262
+3 blocks, n = 24  | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.00261, exact 0.000317
+3 blocks, n = 50  | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.00453, exact 0.00426
+3 blocks, n = 100 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.0194, exact 0.0569
+3 blocks, n = 200 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | s: methods 0.063, exact 0.855
+
+== Trapped bosons, 80 snapshots each. No average is compared with its exact value.
+N = 12  t = 0.6 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 80, split 0, package 0, failed 0 | extra digits 0 | s per snapshot 0.00227, on all threads 0.00408
+N = 12  t = 1.0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 78, split 2, package 0, failed 0 | extra digits 5 | s per snapshot 0.00268, on all threads 0.000505
+N = 12  t = 1.4 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 78, split 2, package 0, failed 0 | extra digits 34 | s per snapshot 0.00367, on all threads 0.000591
+N = 40  t = 0.6 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 80, split 0, package 0, failed 0 | extra digits 0 | s per snapshot 0.0221, on all threads 0.00291
+N = 40  t = 1.0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 80, split 0, package 0, failed 0 | extra digits 17 | s per snapshot 0.0367, on all threads 0.00493
+N = 40  t = 1.4 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 78, split 2, package 0, failed 0 | extra digits 70 | s per snapshot 0.0813, on all threads 0.0106
+N = 80  t = 0.6 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 80, split 0, package 0, failed 0 | extra digits 3 | s per snapshot 0.0892, on all threads 0.0132
+N = 80  t = 1.0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 80, split 0, package 0, failed 0 | extra digits 57 | s per snapshot 0.515, on all threads 0.0668
+N = 80  t = 1.4 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 78, split 2, package 0, failed 0 | extra digits 80 | s per snapshot 0.631, on all threads 0.0821
+N = 150 t = 0.6 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 80, split 0, package 0, failed 0 | extra digits 11 | s per snapshot 0.797, on all threads 0.117
+N = 150 t = 1.0 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 79, split 1, package 0, failed 0 | extra digits 77 | s per snapshot 4.79, on all threads 0.613
+N = 150 t = 1.4 | failed: sinkhorn 0, bethe 0, halfway 0, corrected 0 | Bethe: fast 68, split 12, package 0, failed 0 | extra digits 80 | s per snapshot 4.85, on all threads 0.656
